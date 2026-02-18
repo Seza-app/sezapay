@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SezaPay — Instant Wallet-to-Wallet Transfers</title>
+
+  <!-- SEO -->
+  <meta name="description" content="Send and receive money instantly with SezaPay: secure wallet-to-wallet transfers, QR payments, and cross-border remittances with transparent fees." />
+  <link rel="canonical" href="https://seza.app/sezapay" />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#0b1020" />
+
+  <!-- Social -->
+  <meta property="og:title" content="SezaPay — Instant Wallet-to-Wallet Transfers" />
+  <meta property="og:description" content="Send and receive money in seconds with SezaPay. Bank-grade security, low fees, and multilingual support." />
+  <meta property="og:url" content="https://seza.app/sezapay" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://seza.app/og/sezapay.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Performance hints -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
+  <style>
+    /* ======== Design Tokens ======== */
+    :root{
+      --bg-0:#0b1020;      /* deep night */
+      --bg-1:#0f1730;      /* hero gradient start */
+      --bg-2:#f7fbff;      /* page background */
+      --surface:#ffffff;   /* cards */
+      --ink:#0e1b2a;       /* primary text */
+      --ink-inv:#e9f2ff;   /* on dark */
+      --muted:#6b7b8d;     /* secondary text */
+      --primary:#10a5ff;   /* brand */
+      --primary-2:#7fd0ff; /* accent gradient */
+      --border:#e6eef6;
+      --success:#12b886;
+      --warning:#f08c00;
+      --radius:18px;
+
+      --gap-1:8px; --gap-2:12px; --gap-3:16px; --gap-4:20px; --gap-5:28px; --gap-6:40px; --gap-7:56px;
+      --shadow-lg:0 24px 80px rgba(16,165,255,.20);
+      --shadow-md:0 14px 44px rgba(16,165,255,.16);
+      --shadow-sm:0 8px 24px rgba(16,165,255,.12);
+    }
+
+    /* ======== Base ======== */
+    *,*:before,*:after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);background:linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 40%);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    a{color:var(--primary);text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{max-width:1200px;margin:0 auto;padding:0 var(--gap-4)}
+    .btn{display:inline-flex;gap:10px;align-items:center;background:var(--primary);color:#fff;border:none;border-radius:12px;padding:12px 18px;box-shadow:var(--shadow-md);cursor:pointer;font-weight:700}
+    .btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--primary);box-shadow:none}
+    .btn.small{padding:8px 12px;border-radius:10px;font-size:14px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .muted{color:var(--muted)}
+
+    /* ======== Accessibility & Motion ======== */
+    :focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:8px}
+    @media (prefers-reduced-motion:reduce){
+      *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    }
+
+    /* ======== Header ======== */
+    .header{position:sticky;top:0;background:linear-gradient(180deg,rgba(11,16,32,.85),rgba(11,16,32,.6));backdrop-filter:saturate(120%) blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:20}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--ink-inv);font-weight:800}
+    .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-2));display:grid;place-items:center;color:#001428;font-weight:900}
+    .nav-links{display:flex;gap:18px;align-items:center}
+    .nav-links a{color:var(--ink-inv);opacity:.9}
+    .lang{display:flex;gap:8px}
+    .lang .btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12)}
+
+    /* ======== Hero ======== */
+    .hero-wrap{padding:var(--gap-6) 0 var(--gap-6);color:var(--ink-inv)}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--gap-5);align-items:center}
+    .badge{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#d9edff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .hero h1{font-size:48px;line-height:1.06;margin:var(--gap-2) 0}
+    .hero p{font-size:18px;opacity:.88;margin:0 0 var(--gap-3)}
+    .cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+    .mock{border-radius:22px;border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:var(--shadow-lg)}
+    .screen{padding:18px;background:#0e1a34;color:#d7e9ff}
+    .screen h3{margin:6px 0 12px;font-size:16px;color:#9acbff}
+    .row{display:flex;gap:10px;margin:8px 0}
+    .row input{flex:1;padding:12px;border:1px solid #1a2b4a;border-radius:12px;background:#0f2040;color:#cde6ff}
+    .row .small{width:140px}
+    .screen .btn{background:#1982ff}
+
+    /* ======== Content Sections ======== */
+    section.section{padding:var(--gap-6) 0}
+    h2.section-title{margin:0 0 var(--gap-3);font-size:28px}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .feat{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:flex-start}
+    .feat .icon{width:46px;height:46px;border-radius:12px;background:#eef7ff;display:grid;place-items:center}
+    .feat h4{margin:0}
+    .feat p{margin:6px 0 0;color:var(--muted)}
+
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .step{position:relative}
+    .step .num{position:absolute;top:-14px;left:-14px;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:var(--shadow-sm)}
+
+    /* ---- SezaPay Card Section ---- */
+    .card-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+
+    /* Realistic plastic card (namespaced to avoid collisions) */
+    :root{ --cardW:420px; --cardH: calc(var(--cardW)/1.6); --cardRadius:16px; }
+    .seza-card-wrap{ width:var(--cardW); max-width:100%; perspective:1000px; margin-inline:auto; }
+    .sezacard{
+      width:100%; height:var(--cardH); border-radius:var(--cardRadius);
+      position:relative; transform-style:preserve-3d;
+      transition:transform .6s cubic-bezier(.2,.9,.3,1), box-shadow .25s;
+      box-shadow: 0 24px 80px rgba(2,12,30,.55); cursor:grab; user-select:none;
+    }
+    .sezacard:active{cursor:grabbing}
+    .seza-face{ position:absolute; inset:0; border-radius:inherit; backface-visibility:hidden; overflow:hidden; }
+
+    .seza-front{
+      background: linear-gradient(135deg, rgba(16,165,255,0.95), rgba(11,30,56,0.95));
+      padding:20px; color:#eaf8ff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .seza-front::after{
+      content:""; position:absolute; inset:0;
+      background: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size:6px 6px; mix-blend-mode:overlay; opacity:.6; pointer-events:none;
+    }
+    .seza-chip{ width:52px; height:40px; border-radius:6px; background:linear-gradient(180deg,#f6d27b,#e5b24e); box-shadow: inset 0 2px 6px rgba(0,0,0,.35) }
+    .seza-contactless{ width:18px; height:18px; border-radius:50%; position:relative; margin-left:8px }
+    .seza-contactless:before{ content:""; position:absolute; right:6px; top:4px; border-radius:50%; border:2px solid rgba(255,255,255,0.9); width:10px; height:10px; transform:rotate(-20deg); opacity:.7 }
+    .seza-contactless:after{ content:""; position:absolute; right:1px; top:1px; border-radius:50%; border:2px solid rgba(255,255,255,0.6); width:6px; height:6px; transform:rotate(-10deg); opacity:.5 }
+    .seza-holo{ position:absolute; right:12px; top:40px; width:60px; height:60px; border-radius:8px; background: linear-gradient(45deg, rgba(255,255,255,0.25), rgba(160,230,255,0.08), rgba(255,255,255,0.12)); filter:blur(6px); mix-blend-mode:screen; opacity:0.9; }
+    .seza-number{ margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; font:700 20px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace; letter-spacing:3px; text-shadow:0 1px 0 rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.45) }
+    .seza-number .group{ padding:6px 10px; border-radius:8px; background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.02); text-shadow: 0 1px 0 rgba(255,255,255,.06), 0 2px 0 rgba(0,0,0,.8), 0 6px 20px rgba(2,12,30,.6) }
+    .seza-meta{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:12px }
+    .seza-holder{ font-size:13px; font-weight:800; letter-spacing:.8px }
+    .seza-exp{ font-size:13px; opacity:.9; }
+    .seza-net{ position:absolute; right:16px; bottom:14px; display:flex; gap:6px; align-items:center }
+    .seza-net .badge{ width:42px; height:26px; border-radius:13px; background:linear-gradient(180deg,#fff,#e6f6ff); display:grid; place-items:center; color:#073147; font-weight:800; font-size:12px; box-shadow:0 4px 10px rgba(2,12,30,0.4) }
+
+    .seza-back{ transform:rotateY(180deg); background: linear-gradient(135deg, rgba(8,28,48,0.98), rgba(6,16,34,0.98)); padding:18px; color:#fff }
+    .seza-mag{ height:42px; background:linear-gradient(90deg,#0b0b0b,#1a1a1a); margin-top:8px; border-radius:4px }
+    .seza-cvvbox{ background:#fff; padding:10px 14px; border-radius:6px; font-weight:800; color:#001428; letter-spacing:2px }
+
+    .is-flipped{ transform: rotateY(180deg); }
+    .seza-card-wrap:active .sezacard{ transition:none; }
+    .sezacard:hover{ transform: translateY(-6px) rotateX(6deg) rotateY(-6deg); box-shadow: 0 34px 90px rgba(2,12,30,0.75); }
+
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px;border:1px solid var(--border)}
+    th,td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:left}
+    th{background:#f4f9ff}
+    tr:nth-child(even) td{background:#fbfdff}
+
+    details{border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff}
+    summary{cursor:pointer;font-weight:700}
+
+    /* ======== Footer & Sticky Bar ======== */
+    .footer{margin-top:44px;border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font-size:14px;background:#fff}
+    .sticky-bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#0b1020;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:999px;box-shadow:var(--shadow-md);z-index:30}
+
+    /* ======== Responsive ======== */
+    @media (max-width:1060px){
+      .hero{grid-template-columns:1fr}
+      .card-hero{grid-template-columns:1fr}
+    }
+    @media (max-width:840px){
+      .grid,.steps{grid-template-columns:1fr}
+      .nav-links{display:none}
+      .container{padding:0 16px}
+    }
+    @media (max-width:680px){
+      .hero h1{font-size:36px}
+      .row{flex-direction:column}
+      .row .small{width:100%}
+      .seza-card-wrap{width:92vw; max-width:420px}
+      .sticky-bar{left:12px;right:12px;transform:none;justify-content:space-between}
+    }
+    @media (max-width:480px){
+      .hero h1{font-size:30px}
+      .btn{padding:10px 14px}
+      .btn.small{padding:6px 10px;font-size:13px}
+      .badge{font-size:11px}
+      .card{padding:16px}
+      h2.section-title{font-size:24px}
+    }
+
+    /* Small flag chips (kept simple) */
+    .flag-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff}
+  </style>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FinancialProduct",
+    "name": "SezaPay",
+    "url": "https://seza.app/sezapay",
+    "brand": {"@type":"Brand","name":"Seza"},
+    "description": "Instant wallet-to-wallet transfers, QR payments, and cross-border remittances with bank-grade security.",
+    "areaServed": "HT, US, CA, FR, NG",
+    "offers": {"@type": "Offer","price": "0","priceCurrency": "USD","category": "MoneyTransfer"}
+  }
+  </script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="container nav">
+      <a class="brand" aria-label="Seza home" href="https://seza.app">
+        <div class="logo" aria-hidden="true">S</div>
+        <span>SezaPay</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#haiti">Haiti</a>
+        <a href="#card">Card</a>
+        <a href="#partners" data-i18n="nav_partners">Partners</a>
+      </nav>
+      <div class="lang" aria-label="Language switcher">
+        <button class="btn small" data-lang="en" aria-pressed="true">EN</button>
+        <button class="btn small ghost" data-lang="fr">FR</button>
+        <button class="btn small ghost" data-lang="ht">HT</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero-wrap">
+    <div class="container hero">
+      <div>
+        <span class="badge"><span aria-hidden="true">🇭🇹</span> <span data-i18n="haiti_focus">Haiti focus</span></span>
+        <span class="badge" style="margin-left:8px" data-i18n="haiti_htg">HTG • USD</span>
+        <span class="badge" style="margin-left:8px" data-i18n="haiti_agents">Agent network</span>
+        <div style="height:8px"></div>
+        <span class="badge" aria-label="Flag of Haiti" title="Haiti">
+          <svg width="24" height="16" viewBox="0 0 24 16" style="vertical-align:middle; border-radius:3px; overflow:hidden">
+            <rect width="24" height="8" y="0" fill="#0d2b8c"/>
+            <rect width="24" height="8" y="8" fill="#d21034"/>
+          </svg>
+          <span style="margin-left:6px">Haiti</span>
+        </span>
+        <h1>Instant wallet-to-wallet transfers</h1>
+        <p>Send and receive money in seconds. Bank-grade security, low fees, and multilingual support.</p>
+        <div class="cta">
+          <a class="btn" href="#download">Get the app</a>
+          <a class="btn ghost" href="#fees">See fees</a>
+        </div>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="screen">
+          <h3>SezaPay • <span data-i18n="mock_transfer">Transfer</span></h3>
+          <div class="row">
+            <input id="toField" type="text" placeholder="To: @username or +509…" aria-label="Recipient" />
+          </div>
+          <div class="row">
+            <input id="amtField" class="small" type="number" placeholder="Amount" aria-label="Amount" />
+            <input id="noteField" type="text" placeholder="Note (optional)" aria-label="Note" />
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="btn" id="sendDemoBtn" data-i18n="btn_send">Send Now →</button>
+          </div>
+          <div id="demoStatus" style="margin-top:8px;font-size:13px;color:#9acbff"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <h2 class="section-title" id="features-title" data-i18n="why_title">Why SezaPay</h2>
+      <div class="grid">
+        <article class="card feat">
+          <div class="icon">💸</div>
+          <div>
+            <h4 data-i18n="feat_instant_title">Instant transfers</h4>
+            <p data-i18n="feat_instant_copy">Money moves in seconds between Seza wallets — 24/7, no banking hours.</p>
+          </div>
+        </article>
+        <article class="card feat">
+          <div class="icon">🧾</div>
+          <div>
+            <h4 data-i18n="feat_qr_title">QR & payment links</h4>
+            <p data-i18n="feat_qr_copy">Get paid faster with QR codes and one-tap payment links for customers.</p>
+          </div>
+        </article>
+        <article class="card feat">
+          <div class="icon">🛡️</div>
+          <div>
+            <h4 data-i18n="feat_security_title">Bank-grade security</h4>
+            <p data-i18n="feat_security_copy">Encrypted data, 2-factor authentication, device binding, and real-time fraud checks.</p>
+          </div>
+        </article>
+        <article class="card feat">
+          <div class="icon">🌍</div>
+          <div>
+            <h4 data-i18n="feat_cross_title">Cross-border ready</h4>
+            <p data-i18n="feat_cross_copy">Designed for remittances and multi-currency pricing. Fees stay transparent.</p>
+          </div>
+        </article>
+        <article class="card feat">
+          <div class="icon">📊</div>
+          <div>
+            <h4 data-i18n="feat_receipts_title">Receipts & reporting</h4>
+            <p data-i18n="feat_receipts_copy">Automatic receipts, exportable statements, and reseller commission tracking.</p>
+          </div>
+        </article>
+        <article class="card feat">
+          <div class="icon">⚡</div>
+          <div>
+            <h4 data-i18n="feat_fees_title">Low fees</h4>
+            <p data-i18n="feat_fees_copy">Simple pricing with free peer-to-peer transfers in promotional regions.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Haiti Services Highlight -->
+  <section class="section" id="haiti" aria-labelledby="haiti-title">
+    <div class="container">
+      <h2 class="section-title" id="haiti-title" data-i18n="haiti_title">Built for Haiti</h2>
+      <div class="grid">
+        <div class="card"><h4 data-i18n="haiti_cash">Cash-in / Cash-out</h4><p class="muted" data-i18n="haiti_cash_copy">Recharge ak retire lajan fasil atravè ajan Seza nan tout peyi a.</p></div>
+        <div class="card"><h4 data-i18n="haiti_htg_usd">HTG ↔ USD</h4><p class="muted" data-i18n="haiti_htg_usd_copy">Montre balans ou an HTG oswa USD, ak echanj transparan.</p></div>
+        <div class="card"><h4 data-i18n="haiti_telco">Telco & bills</h4><p class="muted" data-i18n="haiti_telco_copy">Peye plan mobil, kouran, ak sèvis lokal dirèkman soti nan bous ou.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARD SECTION with realistic Seza card -->
+  <section class="section" id="card" aria-labelledby="card-title">
+    <div class="container">
+      <h2 class="section-title" id="card-title" data-i18n="card_title">SezaPay Card — Debit</h2>
+      <div class="card-hero">
+        <div>
+          <p class="muted" id="cardIntro" data-i18n="card_intro">Tap-to-pay in stores, shop online, and withdraw at supported ATMs. Get a virtual card instantly, add to Apple Pay/Google Pay, and order a physical card with your name.</p>
+          <ul class="muted" style="margin:12px 0 18px;line-height:1.7">
+            <li id="cf1" data-i18n="card_feat_1">Instant virtual card • 3-D Secure</li>
+            <li id="cf2" data-i18n="card_feat_2">Physical contactless card • PIN</li>
+            <li id="cf3" data-i18n="card_feat_3">Freeze/unfreeze • Per-merchant limits</li>
+            <li id="cf4" data-i18n="card_feat_4">Real-time spend alerts</li>
+          </ul>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn" href="#card-wait" id="cardWait" data-i18n="card_wait">Join waitlist</a>
+            <a class="btn ghost" href="#fees" id="cardPricing" data-i18n="card_pricing">See pricing</a>
+          </div>
+        </div>
+
+        <!-- Realistic card -->
+        <div>
+          <div class="seza-card-wrap">
+            <div id="sezaCard" class="sezacard" role="img" aria-label="SezaPay debit card mock">
+              <!-- FRONT -->
+              <div class="seza-face seza-front">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div style="display:flex;gap:10px;align-items:center">
+                    <div class="seza-chip" aria-hidden="true" title="EMV chip"></div>
+                    <div style="width:10px"></div>
+                    <div style="font-weight:800;color:#eaf8ff">SezaPay</div>
+                  </div>
+                  <div class="seza-contactless" title="Contactless"></div>
+                </div>
+
+                <div class="seza-holo" aria-hidden="true"></div>
+
+                <div class="seza-number" aria-hidden="true" style="margin-top:18px">
+                  <div class="group" id="g1">5264</div>
+                  <div class="group" id="g2">1020</div>
+                  <div class="group" id="g3">9831</div>
+                  <div class="group" id="g4">4452</div>
+                </div>
+
+                <div class="seza-meta" style="margin-top:18px">
+                  <div>
+                    <div class="seza-holder" id="holderDisplay">SEREINA M. EXIME</div>
+                    <div class="muted" id="memberSince" style="font-size:12px;color:#cbe9ff">SezaPay Debit Card • Member since 2024</div>
+                  </div>
+                  <div class="seza-exp" id="expDisplay">11/28</div>
+                </div>
+
+                <div class="seza-net" aria-hidden="true">
+                  <div class="badge">SP</div>
+                  <div class="badge" style="background:linear-gradient(180deg,#ffcf6b,#ff8a5a); color:#061022; font-weight:900;">MC</div>
+                </div>
+              </div>
+
+              <!-- BACK -->
+              <div class="seza-face seza-back">
+                <div style="height:10px"></div>
+                <div class="seza-mag" aria-hidden="true"></div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+                  <div style="max-width:60%;color:rgba(255,255,255,0.9);font-size:13px">
+                    <div style="font-weight:700;margin-bottom:6px" id="backTitle">SezaPay — Debit</div>
+                    <div style="font-size:12px;color:rgba(255,255,255,0.75)" id="foundText">If found, please contact SezaPay support.</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-size:12px;color:rgba(255,255,255,0.7)">CVV</div>
+                    <div class="seza-cvvbox" id="cvvDisplay">123</div>
+                  </div>
+                </div>
+
+                <div style="position:absolute;right:12px;bottom:12px;font-size:10px;color:rgba(255,255,255,0.5)" id="issuedText">Issued by Seza Partners</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- simple controls under the card -->
+          <div class="card" style="margin-top:12px">
+            <div class="row" style="gap:12px;flex-wrap:wrap">
+              <input id="cardNumIn" placeholder="#### #### #### ####" value="5264 1020 9831 4452" inputmode="numeric" />
+              <input id="cardNameIn" placeholder="Full name" value="Sereina M. Exime" />
+              <input id="cardExpIn" class="small" value="11/28" />
+              <input id="cardCvvIn" class="small" value="123" inputmode="numeric" />
+            </div>
+            <div class="row" style="justify-content:flex-end">
+              <button class="btn small" id="flipBtn">Flip Card</button>
+              <button class="btn small ghost" id="randBtn">Randomize</button>
+              <button class="btn small ghost" id="lockBtn">Lock name</button>
+            </div>
+            <div class="muted" id="cardHint" style="font-size:13px;margin-top:8px">Tap the card or press “Flip Card” to view the back (CVV). Visual demo only.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners (Haiti) -->
+  <section class="section" id="partners" aria-labelledby="partners-title">
+    <div class="container">
+      <h2 class="section-title" id="partners-title" data-i18n="partners_title">Our partners in Haiti</h2>
+      <p class="muted" data-i18n="partners_sub">Bank & payment infrastructure • Agent networks • Telco integrations</p>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="card" style="display:grid;place-items:center;height:90px"><span aria-hidden="true">🏦</span><div style="font-weight:700" data-i18n="partner_bank">Bank Partner</div></div>
+        <div class="card" style="display:grid;place-items:center;height:90px"><span aria-hidden="true">🧾</span><div style="font-weight:700" data-i18n="partner_processor">Processor</div></div>
+        <div class="card" style="display:grid;place-items:center;height:90px"><span aria-hidden="true">📡</span><div style="font-weight:700" data-i18n="partner_telco">Telco</div></div>
+        <div class="card" style="display:grid;place-items:center;height:90px"><span aria-hidden="true">🏪</span><div style="font-weight:700" data-i18n="partner_agents">Agents</div></div>
+      </div>
+      <p class="muted" style="margin-top:10px" data-i18n="partners_note">Logos will appear here — send your official partner list and assets and we’ll swap these placeholders.</p>
+    </div>
+  </section>
+
+  <!-- Card fees mini table (kept) -->
+  <section class="section" aria-labelledby="card-fees-title">
+    <div class="container">
+      <h2 class="section-title" id="card-fees-title" data-i18n="card_fees_title">Card fees & limits</h2>
+      <div class="card">
+        <table>
+          <thead><tr><th data-i18n="fees_op">Operation</th><th data-i18n="fees_fee">Fee</th><th data-i18n="fees_limit">Limits</th></tr></thead>
+          <tbody>
+            <tr><td data-i18n="card_issue_op">Virtual card issuance</td><td data-i18n="card_issue_fee"><b>Free</b></td><td data-i18n="card_issue_lim">Instant, requires KYC Tier 1</td></tr>
+            <tr><td data-i18n="card_phys_op">Physical card</td><td data-i18n="card_phys_fee">$5 one-time</td><td data-i18n="card_phys_lim">Ships in 7–10 days</td></tr>
+            <tr><td data-i18n="card_fx_op">International purchases (FX)</td><td data-i18n="card_fx_fee">1% + FX spread</td><td data-i18n="card_fx_lim">Per account limits apply</td></tr>
+            <tr><td data-i18n="card_atm_op">ATM withdrawal</td><td data-i18n="card_atm_fee">$2 domestic / $3 international</td><td data-i18n="card_atm_lim">Daily $200 (Tier 1); higher with Tier 2</td></tr>
+            <tr><td data-i18n="card_repl_op">Card replacement</td><td data-i18n="card_repl_fee">$5</td><td data-i18n="card_repl_lim">Standard shipping</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin:10px 0 0" data-i18n="card_note">* Final pricing and limits depend on your country and verification level. ATM network access via partners.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download CTA -->
+  <section class="section" id="download">
+    <div class="container">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;box-shadow:var(--shadow-sm)">
+        <div>
+          <h3 style="margin:0 0 6px" data-i18n="dl_title">Ready to try SezaPay?</h3>
+          <p class="muted" style="margin:0" data-i18n="dl_copy">Download Seza to send and receive money in seconds.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <a class="btn" id="iosLink" href="#" aria-label="Get it on App Store">iOS App</a>
+          <a class="btn ghost" id="androidLink" href="#" aria-label="Get it on Google Play">Android App</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div>© <span id="year"></span> Seza • <span data-i18n="rights">All rights reserved.</span></div>
+      <div style="display:flex;gap:12px">
+        <a href="/privacy" data-i18n="nav_privacy">Privacy</a>
+        <a href="/terms" data-i18n="nav_terms">Terms</a>
+        <a href="mailto:support@seza.app" data-i18n="nav_support">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky install bar (mobile emphasis) -->
+  <div class="sticky-bar" role="complementary" aria-label="Quick install">
+    <a class="btn small" id="iosLinkSticky" href="#">iOS</a>
+    <a class="btn small ghost" id="androidLinkSticky" href="#">Android</a>
+  </div>
+
+  <!-- Firebase (optional) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+
+  <script>
+    // ====== CONFIGURABLE LINKS (replace with real store links) ======
+    const LINKS = {
+      ios: 'https://seza.app/ios',
+      android: 'https://seza.app/android'
+    };
+
+    // ====== Optional Firebase config (fill to enable Firestore logging) ======
+    const firebaseConfig = {}; // left blank for now
+    let db = null;
+
+    // ====== Minimal i18n for CARD (page remains English otherwise) ======
+    const CARD_I18N = {
+      en: {
+        memberSince: 'SezaPay Debit Card • Member since 2024',
+        backTitle: 'SezaPay — Debit',
+        foundText: 'If found, please contact SezaPay support.',
+        issuedText: 'Issued by Seza Partners',
+        lockBtn: 'Lock name',
+        randomBtn: 'Randomize',
+        hint: 'Tap the card or press “Flip Card” to view the back (CVV). Visual demo only.',
+        intro: 'Tap-to-pay in stores, shop online, and withdraw at supported ATMs. Get a virtual card instantly, add to Apple Pay/Google Pay, and order a physical card with your name.',
+        cf1:'Instant virtual card • 3-D Secure', cf2:'Physical contactless card • PIN', cf3:'Freeze/unfreeze • Per-merchant limits', cf4:'Real-time spend alerts',
+        wait:'Join waitlist', pricing:'See pricing'
+      },
+      fr: {
+        memberSince: 'Carte Débit SezaPay • Membre depuis 2024',
+        backTitle: 'SezaPay — Débit',
+        foundText: 'Si trouvée, veuillez contacter le support SezaPay.',
+        issuedText: 'Émise par les partenaires Seza',
+        lockBtn: 'Verrouiller le nom',
+        randomBtn: 'Aléatoire',
+        hint: 'Touchez la carte ou cliquez « Flip Card » pour voir le dos (CVV). Démo visuelle.',
+        intro: 'Paiement sans contact en magasin, achats en ligne, et retraits aux DAB compatibles. Carte virtuelle instantanée, Apple Pay/Google Pay, et carte physique à votre nom.',
+        cf1:'Carte virtuelle instantanée • 3-D Secure', cf2:'Carte physique sans contact • PIN', cf3:'Geler/dégeler • Limites par commerçant', cf4:'Alertes en temps réel',
+        wait:'Liste d’attente', pricing:'Tarifs'
+      },
+      ht: {
+        memberSince: 'SezaPay Debit Card • Manm depi 2024',
+        backTitle: 'SezaPay — Debi',
+        foundText: 'Si jwenn, kontakte sipò SezaPay.',
+        issuedText: 'Bay pa patnè Seza',
+        lockBtn: 'Bloke non an',
+        randomBtn: 'Aleatwa',
+        hint: 'Tape sou kat la oswa peze “Flip Card” pou wè dèyè (CVV). Sa a se yon demo vizyèl.',
+        intro: 'Peye ak tap nan magazen, achte sou entènèt, epi retire lajan nan ATM ki sipòte yo. Resevwa kat vityèl imedyatman, ajoute nan Apple Pay/Google Pay, epi kòmande yon kat fizik ak non ou.',
+        cf1:'Kat vityèl imedya • 3-D Secure', cf2:'Kat fizik san kontak • PIN', cf3:'Bloke/debloke • Limit pa komèsan', cf4:'Alèt depans an tan reyèl',
+        wait:'Antre nan lis la', pricing:'Gade frè yo'
+      }
+    };
+
+    // ====== Domain guard for dev vs prod ======
+    const SEZA_DOMAIN = 'seza.app';
+    function patchForDevEnvironment(){
+      const isProd = location.hostname.endsWith(SEZA_DOMAIN);
+      const prodIOS = LINKS.ios, prodAndroid = LINKS.android;
+      const devHref = '#';
+      const ios1 = document.getElementById('iosLink'); if (ios1) ios1.href = isProd ? prodIOS : devHref;
+      const and1 = document.getElementById('androidLink'); if (and1) and1.href = isProd ? prodAndroid : devHref;
+      const ios2 = document.getElementById('iosLinkSticky'); if (ios2) ios2.href = isProd ? prodIOS : devHref;
+      const and2 = document.getElementById('androidLinkSticky'); if (and2) and2.href = isProd ? prodAndroid : devHref;
+      // simple dev banner
+      if (!isProd) {
+        const bar = document.createElement('div');
+        bar.setAttribute('role','status');
+        bar.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#0b1020;color:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;font-size:12px';
+        bar.innerHTML = 'Dev build — store links disabled.';
+        document.body.appendChild(bar);
+        setTimeout(()=>bar.remove(), 4000);
+      }
+    }
+
+    // ====== HERO demo send (optional console/Firebase log) ======
+    function sendDemo(){
+      const to = (document.getElementById('toField')||{}).value||'';
+      const amt = parseFloat((document.getElementById('amtField')||{}).value||'0');
+      const note = (document.getElementById('noteField')||{}).value||'';
+      const statusEl = document.getElementById('demoStatus');
+      if(!to || !amt || amt<=0){ if(statusEl) statusEl.textContent = 'Enter recipient and a valid amount.'; return; }
+      const tx = { to, amount: amt, note, ts: new Date().toISOString(), ua: navigator.userAgent };
+      if(statusEl) statusEl.textContent = 'Sending…';
+      if(db){
+        db.collection('demoTransfers').add(tx).then(()=>{ if(statusEl) statusEl.textContent = 'Logged demo transfer ✔'; })
+          .catch(()=>{ if(statusEl) statusEl.textContent = 'Logged locally ✔'; });
+      } else {
+        console.log('Demo transfer', tx);
+        if(statusEl) statusEl.textContent = 'Logged locally ✔';
+      }
+    }
+
+    // ====== CARD logic ======
+    const cardEl = document.getElementById('sezaCard');
+    const cardNumIn = document.getElementById('cardNumIn');
+    const cardNameIn = document.getElementById('cardNameIn');
+    const cardExpIn  = document.getElementById('cardExpIn');
+    const cardCvvIn  = document.getElementById('cardCvvIn');
+    const g1 = document.getElementById('g1'), g2 = document.getElementById('g2'), g3 = document.getElementById('g3'), g4 = document.getElementById('g4');
+    const holderDisplay = document.getElementById('holderDisplay');
+    const expDisplay = document.getElementById('expDisplay');
+    const cvvDisplay = document.getElementById('cvvDisplay');
+    const flipBtn = document.getElementById('flipBtn');
+    const randBtn = document.getElementById('randBtn');
+    const lockBtn = document.getElementById('lockBtn');
+    const cardHint = document.getElementById('cardHint');
+    const backTitle = document.getElementById('backTitle');
+    const foundText = document.getElementById('foundText');
+    const issuedText = document.getElementById('issuedText');
+    const cardIntro = document.getElementById('cardIntro');
+    const cf1 = document.getElementById('cf1'), cf2 = document.getElementById('cf2'), cf3 = document.getElementById('cf3'), cf4 = document.getElementById('cf4');
+    const cardWait = document.getElementById('cardWait'), cardPricing = document.getElementById('cardPricing');
+
+    function sanitizeNumber(s){ return (s||'').replace(/\D/g,'').slice(0,16); }
+    function groupNumber(s){
+      s = sanitizeNumber(s).padEnd(16,'•');
+      return [s.slice(0,4), s.slice(4,8), s.slice(8,12), s.slice(12,16)];
+    }
+    function updateNumber(){
+      const groups = groupNumber(cardNumIn.value);
+      g1.textContent = groups[0]; g2.textContent = groups[1]; g3.textContent = groups[2]; g4.textContent = groups[3];
+    }
+    function updateName(){ holderDisplay.textContent = (cardNameIn.value||'Sereina M. Exime').toUpperCase().slice(0,26); }
+    function updateExp(){ expDisplay.textContent = (cardExpIn.value || 'MM/YY').slice(0,5); }
+    function updateCvv(){ cvvDisplay.textContent = (cardCvvIn.value||'***').slice(0,4); }
+
+    cardNumIn.addEventListener('input', updateNumber);
+    cardNameIn.addEventListener('input', updateName);
+    cardExpIn.addEventListener('input', updateExp);
+    cardCvvIn.addEventListener('input', updateCvv);
+
+    flipBtn.addEventListener('click', ()=> cardEl.classList.toggle('is-flipped'));
+    cardEl.addEventListener('click', ()=> cardEl.classList.toggle('is-flipped'));
+
+    // tilt
+    const wrap = document.querySelector('.seza-card-wrap');
+    function handleMove(e){
+      const rect = cardEl.getBoundingClientRect();
+      const px = (e.clientX - (rect.left+rect.width/2)) / rect.width;
+      const py = (e.clientY - (rect.top+rect.height/2)) / rect.height;
+      cardEl.style.transform = `rotateX(${py*-8}deg) rotateY(${px*12}deg)`;
+    }
+    function resetTilt(){ cardEl.style.transform = ''; }
+    wrap.addEventListener('mousemove', handleMove);
+    wrap.addEventListener('mouseleave', resetTilt);
+    wrap.addEventListener('touchmove', (ev)=>{ if(ev.touches && ev.touches[0]) handleMove(ev.touches[0]); }, {passive:true});
+    wrap.addEventListener('touchend', resetTilt);
+
+    // randomize
+    let locked = false;
+    function setLock(state){
+      locked = state;
+      if(locked){ cardNameIn.value = 'Sereina M. Exime'; cardNameIn.setAttribute('readonly','readonly'); }
+      else { cardNameIn.removeAttribute('readonly'); }
+      lockBtn.textContent = (currentCardLang.lockBtn || 'Lock name') + (locked?' ✓':'');
+      updateName();
+    }
+    randBtn.addEventListener('click', ()=>{
+      const r4=()=>(''+(Math.floor(Math.random()*9000)+1000));
+      cardNumIn.value = `${r4()} ${r4()} ${r4()} ${r4()}`;
+      if(!locked) cardNameIn.value = 'Sereina M. Exime';
+      cardExpIn.value = `${String(Math.floor(Math.random()*12)+1).padStart(2,'0')}/${String(24 + Math.floor(Math.random()*8))}`;
+      cardCvvIn.value = String(Math.floor(Math.random()*900)+100);
+      updateNumber(); updateName(); updateExp(); updateCvv();
+    });
+    lockBtn.addEventListener('click', ()=> setLock(!locked));
+
+    // initial render
+    updateNumber(); updateName(); updateExp(); updateCvv();
+    setLock(false);
+
+    // ====== CARD language hook to top-right language buttons ======
+    let currentCardLang = CARD_I18N.en;
+    function setCardLang(code){
+      currentCardLang = CARD_I18N[code] || CARD_I18N.en;
+      memberSince.textContent = currentCardLang.memberSince;
+      backTitle.textContent = currentCardLang.backTitle;
+      foundText.textContent = currentCardLang.foundText;
+      issuedText.textContent = currentCardLang.issuedText;
+      lockBtn.textContent = currentCardLang.lockBtn + (locked?' ✓':'');
+      randBtn.textContent = currentCardLang.randomBtn;
+      cardHint.textContent = currentCardLang.hint;
+      cardIntro.textContent = currentCardLang.intro;
+      cf1.textContent = currentCardLang.cf1; cf2.textContent = currentCardLang.cf2; cf3.textContent = currentCardLang.cf3; cf4.textContent = currentCardLang.cf4;
+      cardWait.textContent = currentCardLang.wait; cardPricing.textContent = currentCardLang.pricing;
+
+      // update button aria-pressed
+      document.querySelectorAll('.lang .btn').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lang===code)));
+      // set html lang attr
+      document.documentElement.lang = code;
+      localStorage.setItem('sezapay_lang', code);
+    }
+    document.querySelectorAll('.lang .btn').forEach(b=>{
+      b.addEventListener('click', ()=> setCardLang(b.dataset.lang));
+    });
+
+    // initial lang (prefer stored; default HT for Haiti focus)
+    setCardLang(localStorage.getItem('sezapay_lang') || 'ht');
+
+    // ====== Fees country table (kept simple demo) ======
+    const FEES = {
+      HT: [
+        {op:'P2P (anndan peyi)', fee:'<b>Gratis</b> (pwomosyon)', lim:'Min 50 HTG • Max 25,000 HTG/ji'},
+        {op:'P2P (transfontyè)', fee:'0.9% + chanj', lim:'Min $5 • Max $300/vireman'},
+        {op:'Ajoute lajan (kat)', fee:'2.9% + $0.30', lim:'Jiska $1,000/ji'},
+        {op:'Retire (ajan)', fee:'1.5%', lim:'Jiska 25,000 HTG/ji'}
+      ],
+      US: [
+        {op:'P2P (domestic)', fee:'<b>Free</b> (promo)', lim:'Min $1 • Max $500/transfer'},
+        {op:'P2P (cross-border)', fee:'0.9% + FX', lim:'Min $5 • Max $300/transfer'},
+        {op:'Add money (card)', fee:'2.9% + $0.30', lim:'Up to $1,000/day'},
+        {op:'Cash out (agent)', fee:'1.5%', lim:'Up to $500/day'}
+      ]
+    };
+
+    // year in footer + basic setup
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('sendDemoBtn').addEventListener('click', sendDemo);
+    patchForDevEnvironment();
+  </script>
+</body>
+</html>

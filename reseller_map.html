@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>SezaCash – Carte Satellite des Revendeurs (Haïti)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root{
+      --bg:#020617;
+      --surface:#020617;
+      --border:#1f2937;
+      --primary:#10a5ff;
+      --muted:#9ca3af;
+      --ink:#e5f0ff;
+      --radius:18px;
+      --shadow-lg:0 24px 60px rgba(15,23,42,.85);
+    }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#020617 0,#020617 55%,#000 100%);
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+      padding:16px;
+    }
+    .app{
+      width:100%;
+      max-width:1200px;
+      background:#020617;
+      border-radius:24px;
+      border:1px solid rgba(148,163,184,.25);
+      box-shadow:var(--shadow-lg);
+      padding:20px;
+      display:grid;
+      grid-template-columns:minmax(0,280px) minmax(0,1fr);
+      gap:24px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* left column */
+    .sidebar{ display:flex; flex-direction:column; gap:16px; }
+    .logo-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .logo{ display:flex; align-items:center; gap:10px; }
+    .logo-circle{
+      width:32px; height:32px; border-radius:999px;
+      background:radial-gradient(circle at 30% 20%,#38bdf8,#0ea5e9 35%,#020617 100%);
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 0 30px rgba(56,189,248,.65);
+      font-weight:700; font-size:14px;
+    }
+    .logo-text-main{
+      font-weight:600; letter-spacing:.06em; font-size:13px;
+      text-transform:uppercase; color:#e5f0ff;
+    }
+    .logo-text-sub{ font-size:11px; color:var(--muted); }
+    .last-sync{ font-size:11px; color:var(--muted); text-align:right; }
+
+    .metric-card{
+      border-radius:var(--radius);
+      padding:14px 16px;
+      background:#020617;
+      border:1px solid rgba(148,163,184,.35);
+    }
+    .metric-label{
+      font-size:11px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:2px;
+    }
+    .metric-value{
+      font-size:26px;
+      font-weight:600;
+      letter-spacing:.02em;
+      margin-bottom:2px;
+    }
+    .metric-unit{ font-size:12px; color:var(--muted); }
+    .metric-pill{
+      margin-top:4px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      background:rgba(22,163,74,.14);
+      color:#4ade80;
+    }
+    .metric-pill-dot{
+      width:6px;height:6px;border-radius:999px;background:#4ade80;
+    }
+
+    .search-block{ margin-top:6px; position:relative; }
+    .search-input{
+      width:100%;
+      border-radius:999px;
+      padding:8px 10px 8px 30px;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(15,23,42,.9);
+      color:var(--ink);
+      font-size:12px;
+      outline:none;
+    }
+    .search-input::placeholder{ color:var(--muted); }
+    .search-icon{
+      position:absolute;
+      left:9px; top:50%; transform:translateY(-50%);
+      font-size:12px; color:var(--muted);
+      pointer-events:none;
+    }
+
+    .filters{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      font-size:12px;
+    }
+    .filter-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .filter-row input{ accent-color:var(--primary); cursor:pointer; }
+
+    .legend{
+      margin-top:10px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      font-size:11px;
+      align-items:center;
+      color:var(--muted);
+    }
+    .legend-item{ display:inline-flex; align-items:center; gap:6px; }
+    .legend-dot{
+      width:10px;height:10px;border-radius:999px;
+      box-shadow:0 0 12px rgba(34,197,94,.8);
+    }
+    .legend-dot.active{ background:#22c55e; }
+    .legend-dot.idle{ background:#facc15; box-shadow:0 0 12px rgba(250,204,21,.8); }
+    .legend-dot.offline{ background:#fb7185; box-shadow:0 0 12px rgba(248,113,113,.8); }
+
+    /* map side */
+    .map-panel{
+      position:relative;
+      border-radius:24px;
+      border:1px solid rgba(148,163,184,.3);
+      overflow:hidden;
+      background:#000;
+      display:flex;
+      flex-direction:column;
+    }
+    .map-header{
+      padding:10px 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:12px;
+      color:var(--muted);
+      background:rgba(15,23,42,.9);
+      border-bottom:1px solid rgba(148,163,184,.3);
+      z-index:5;
+    }
+    .date-pill{
+      border-radius:999px;
+      padding:4px 10px;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(15,23,42,.9);
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:#e5f0ff;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .date-pill span:first-child{ font-size:13px; }
+
+    #haitiMap{
+      flex:1;
+      min-height:320px;
+      width:100%;
+    }
+
+    .bottom-bar{
+      padding:8px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:11px;
+      color:var(--muted);
+      background:rgba(15,23,42,.9);
+      border-top:1px solid rgba(148,163,184,.3);
+    }
+    .timeline{
+      flex:1;
+      height:6px;
+      border-radius:999px;
+      background:rgba(15,23,42,.9);
+      overflow:hidden;
+      border:1px solid rgba(51,65,85,.95);
+    }
+    .timeline-fill{
+      height:100%;
+      width:35%;
+      background:linear-gradient(to right,#22c55e,#a3e635);
+      box-shadow:0 0 16px rgba(74,222,128,.8);
+    }
+    .play-btn{
+      width:24px;height:24px;border-radius:999px;
+      border:1px solid rgba(148,163,184,.7);
+      background:rgba(15,23,42,.9);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+    .play-btn svg{
+      width:11px;height:11px;fill:#e5f0ff;transform:translateX(1px);
+    }
+
+    /* tooltip */
+    .leaflet-tooltip.seza-tooltip{
+      background:rgba(15,23,42,.98);
+      border-radius:9px;
+      border:1px solid rgba(148,163,184,.7);
+      color:#e5f0ff;
+      font-size:11px;
+      padding:6px 8px;
+      box-shadow:0 10px 25px rgba(15,23,42,.9);
+      white-space:pre-line;
+    }
+    .leaflet-tooltip-top.seza-tooltip::before{
+      border-top-color:rgba(148,163,184,.7);
+    }
+
+    @media (max-width:900px){
+      body{ padding:10px; }
+      .app{
+        grid-template-columns:1fr;
+        padding:16px;
+      }
+      #haitiMap{ min-height:360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ========== LEFT SIDE ========== -->
+    <aside class="sidebar">
+      <div class="logo-row">
+        <div class="logo">
+          <div class="logo-circle">SZ</div>
+          <div>
+            <div class="logo-text-main">SEZACASH</div>
+            <div class="logo-text-sub">Carte satellite des revendeurs</div>
+          </div>
+        </div>
+        <div class="last-sync" id="lastSyncLabel">Sync…</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">REVENDEURS</div>
+        <div class="metric-value" id="metricTotalResellers">–</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">ACTIFS</div>
+        <div class="metric-value" id="metricActiveResellers">–</div>
+        <div class="metric-pill">
+          <span class="metric-pill-dot"></span>
+          <span id="metricActivePercent">–% en ligne</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">SOLDE GLOBAL</div>
+        <div class="metric-value">
+          <span id="metricBalance">–</span>
+          <span class="metric-unit">HTG</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">DERNIÈRES 24H</div>
+        <div class="metric-value" id="metric24h">–</div>
+        <div class="metric-unit">Transactions</div>
+      </div>
+
+      <div class="search-block">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" class="search-input" placeholder="Rechercher un revendeur…" />
+      </div>
+
+      <div class="filters">
+        <label class="filter-row">
+          <input type="checkbox" value="top" class="filter-checkbox" />
+          <span>Top revendeurs</span>
+        </label>
+        <label class="filter-row">
+          <input type="checkbox" value="low_balance" class="filter-checkbox" />
+          <span>Solde faible (&lt; 100 HTG)</span>
+        </label>
+        <label class="filter-row">
+          <input type="checkbox" value="new" class="filter-checkbox" />
+          <span>Nouveaux revendeurs</span>
+        </label>
+        <label class="filter-row">
+          <input type="checkbox" value="most_active" class="filter-checkbox" />
+          <span>Plus actifs aujourd’hui</span>
+        </label>
+        <label class="filter-row">
+          <input type="checkbox" value="offline" class="filter-checkbox" />
+          <span>Revendeurs hors ligne</span>
+        </label>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot active"></span><span>Actif</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot idle"></span><span>Idle</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot offline"></span><span>Hors ligne</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== MAP SIDE ========== -->
+    <section class="map-panel">
+      <div class="map-header">
+        <div>Haïti – Vue satellite en temps réel des revendeurs</div>
+        <button class="date-pill" id="datePill">
+          <span>📅</span>
+          <span id="selectedDateLabel">Aujourd’hui</span>
+        </button>
+      </div>
+
+      <div id="haitiMap"></div>
+
+      <div class="bottom-bar">
+        <div>Activité des revendeurs (lecture)</div>
+        <button class="play-btn" id="playBtn" type="button">
+          <svg viewBox="0 0 16 16"><path d="M4 3.5v9l8-4.5-8-4.5z"/></svg>
+        </button>
+        <div class="timeline"><div class="timeline-fill" id="timelineFill"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin="">
+  </script>
+
+  <script>
+    // ========= Backend config =========
+    const API_BASE = "https://api.seza.cash"; // adjust if needed
+
+    // Expected JSON from GET `${API_BASE}/dashboard/resellers`
+    // {
+    //   "updatedAt": "2025-12-07T18:00:00Z",
+    //   "totalResellers": 84,
+    //   "activeResellers": 47,
+    //   "totalBalance": 264300,
+    //   "last24hCount": 2560,
+    //   "resellers": [
+    //     {
+    //       "id": "AGENT001",
+    //       "name": "Les Cayes – POS 01",
+    //       "city": "Les Cayes",
+    //       "status": "active",       // "active" | "idle" | "offline"
+    //       "balance": 5400,
+    //       "volume24h": 120,
+    //       "tags": ["top","most_active"],
+    //       "lat": 18.193,            // latitude (WGS84)
+    //       "lng": -73.746            // longitude
+    //     },
+    //     ...
+    //   ]
+    // }
+
+    const metricTotalResellers = document.getElementById("metricTotalResellers");
+    const metricActiveResellers = document.getElementById("metricActiveResellers");
+    const metricActivePercent = document.getElementById("metricActivePercent");
+    const metricBalance = document.getElementById("metricBalance");
+    const metric24h = document.getElementById("metric24h");
+    const lastSyncLabel = document.getElementById("lastSyncLabel");
+    const searchInput = document.getElementById("searchInput");
+    const filterCheckboxes = document.querySelectorAll(".filter-checkbox");
+    const selectedDateLabel = document.getElementById("selectedDateLabel");
+    const datePill = document.getElementById("datePill");
+    const playBtn = document.getElementById("playBtn");
+    const timelineFill = document.getElementById("timelineFill");
+
+    let rawResellers = [];
+    let activeFilters = new Set();
+    let currentSearch = "";
+    let playInterval = null;
+    let map;
+    let markersLayer = L.layerGroup();
+
+    // ========= Init Leaflet map with satellite tiles =========
+    function initMap(){
+      // Center on Haiti roughly
+      map = L.map("haitiMap", {
+        center: [18.9712, -72.2852],
+        zoom: 7,
+        minZoom: 6,
+        maxZoom: 14
+      });
+
+      // Satellite basemap (Mapbox Satellite; YOU must put your token)
+      const MAPBOX_TOKEN = "YOUR_MAPBOX_ACCESS_TOKEN_HERE";
+
+      const satellite = L.tileLayer(
+        "https://api.mapbox.com/styles/v1/mapbox/satellite-v9/tiles/{z}/{x}/{y}?access_token=" + MAPBOX_TOKEN,
+        {
+          tileSize: 512,
+          zoomOffset: -1,
+          attribution: 'Imagery © <a href="https://www.mapbox.com/">Mapbox</a> / © OpenStreetMap',
+          crossOrigin: true
+        }
+      );
+
+      // Fallback street layer (if you don't have a token yet, comment satellite and use this)
+      const streets = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors"
+        }
+      );
+
+      // If you have a token, use satellite; otherwise, streets
+      if (MAPBOX_TOKEN === "YOUR_MAPBOX_ACCESS_TOKEN_HERE") {
+        streets.addTo(map);
+      } else {
+        satellite.addTo(map);
+      }
+
+      markersLayer.addTo(map);
+    }
+
+    function statusColor(status){
+      if(status === "offline") return "#fb7185";
+      if(status === "idle") return "#facc15";
+      return "#22c55e";
+    }
+
+    function renderResellerMarkers(){
+      markersLayer.clearLayers();
+
+      const filtered = rawResellers.filter(r => {
+        if (currentSearch){
+          const needle = currentSearch.toLowerCase();
+          const hay = ((r.name || r.id || "") + " " + (r.city || "")).toLowerCase();
+          if (!hay.includes(needle)) return false;
+        }
+        if (activeFilters.size > 0){
+          const tags = new Set(r.tags || []);
+          let ok = false;
+          activeFilters.forEach(t => { if(tags.has(t)) ok = true; });
+          if(!ok) return false;
+        }
+        return typeof r.lat === "number" && typeof r.lng === "number";
+      });
+
+      filtered.forEach(r => {
+        const color = statusColor(r.status);
+        const marker = L.circleMarker([r.lat, r.lng], {
+          radius: 7,
+          color: color,
+          weight: 1,
+          fillColor: color,
+          fillOpacity: 0.9
+        });
+
+        const tooltipText =
+          `${r.name || ("ID " + r.id)}\n` +
+          (r.city ? `${r.city}\n` : "") +
+          `Statut: ${r.status || "active"}\n` +
+          `Solde: ${Number(r.balance || 0).toLocaleString("fr-FR")} HTG\n` +
+          `24h: ${Number(r.volume24h || 0).toLocaleString("fr-FR")} tx`;
+
+        marker.bindTooltip(tooltipText, {
+          direction: "top",
+          offset: [0, -4],
+          permanent: false,
+          opacity: 1,
+          className: "seza-tooltip"
+        });
+
+        markersLayer.addLayer(marker);
+      });
+
+      // Optionally fit bounds to all markers
+      if (filtered.length > 0){
+        const latlngs = filtered.map(r => [r.lat, r.lng]);
+        map.fitBounds(latlngs, { padding: [30, 30] });
+      }
+    }
+
+    async function loadDashboard(dateParam){
+      try{
+        lastSyncLabel.textContent = "Chargement…";
+
+        const url = dateParam
+          ? `${API_BASE}/dashboard/resellers?date=${encodeURIComponent(dateParam)}`
+          : `${API_BASE}/dashboard/resellers`;
+
+        const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+        if(!resp.ok) throw new Error("HTTP " + resp.status);
+
+        const data = await resp.json();
+        applyDashboardData(data);
+      }catch(err){
+        console.error("Dashboard error:", err);
+        lastSyncLabel.textContent = "Erreur de sync";
+      }
+    }
+
+    function applyDashboardData(data){
+      const total = data.totalResellers || 0;
+      const active = data.activeResellers || 0;
+      const balance = data.totalBalance || 0;
+      const last24h = data.last24hCount || 0;
+
+      metricTotalResellers.textContent = total.toLocaleString("fr-FR");
+      metricActiveResellers.textContent = active.toLocaleString("fr-FR");
+      const pct = total > 0 ? Math.round((active/total)*100) : 0;
+      metricActivePercent.textContent = `${pct}% en ligne`;
+
+      metricBalance.textContent = balance.toLocaleString("fr-FR");
+      metric24h.textContent = last24h.toLocaleString("fr-FR");
+
+      const updatedAt = data.updatedAt ? new Date(data.updatedAt) : new Date();
+      lastSyncLabel.textContent =
+        "Sync " + updatedAt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+      selectedDateLabel.textContent =
+        updatedAt.toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"});
+
+      rawResellers = Array.isArray(data.resellers) ? data.resellers : [];
+      renderResellerMarkers();
+    }
+
+    // ========= UI events =========
+    searchInput.addEventListener("input", (e)=>{
+      currentSearch = e.target.value.trim();
+      renderResellerMarkers();
+    });
+
+    filterCheckboxes.forEach(cb => {
+      cb.addEventListener("change", ()=>{
+        if(cb.checked) activeFilters.add(cb.value);
+        else activeFilters.delete(cb.value);
+        renderResellerMarkers();
+      });
+    });
+
+    datePill.addEventListener("click", ()=>{
+      const newDate = prompt("Afficher les données pour quelle date ? (YYYY-MM-DD)", "");
+      if(!newDate) return;
+      selectedDateLabel.textContent = newDate;
+      loadDashboard(newDate);
+    });
+
+    playBtn.addEventListener("click", ()=>{
+      if(playInterval){
+        clearInterval(playInterval);
+        playInterval = null;
+        playBtn.style.borderColor = "rgba(148,163,184,.7)";
+        return;
+      }
+      let t = 0;
+      playBtn.style.borderColor = "#22c55e";
+      playInterval = setInterval(()=>{
+        t = (t + 5) % 100;
+        timelineFill.style.width = `${t}%`;
+        // future: call /dashboard/resellers?hour=HH here to animate the day
+      }, 400);
+    });
+
+    // ========= boot =========
+    initMap();
+    loadDashboard();
+    setInterval(loadDashboard, 45000); // refresh every 45s
+  </script>
+</body>
+</html>

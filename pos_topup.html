@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SezaCash POS — Topup</title>
+  <style>
+    :root{--bg:#0b1120;--card:#111827;--ink:#e5e7eb;--muted:#9ca3af;--accent:#22c55e;--danger:#ef4444;}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+    body{margin:0;background:linear-gradient(180deg,#0b1120,#020617);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .card{background:var(--card);border:1px solid rgba(148,163,184,.2);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.35);padding:18px;width:100%;max-width:520px;}
+    h1{font-size:1.2rem;margin:0 0 6px;font-weight:800;}
+    p{margin:0 0 12px;color:var(--muted);font-size:.9rem;}
+    label{font-size:.82rem;font-weight:700;}
+    input{width:100%;padding:9px 10px;margin-top:6px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#0f172a;color:var(--ink);}
+    .row{display:grid;gap:10px;}
+    .btn{margin-top:12px;width:100%;padding:10px;border-radius:999px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#0b1120;font-weight:900;cursor:pointer;}
+    .btn:disabled{opacity:.6;cursor:wait;}
+    .status{margin-top:10px;font-size:.85rem;white-space:pre-line;}
+    .status.ok{color:#4ade80;}
+    .status.err{color:#fb923c;}
+    .gate{margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed rgba(148,163,184,.25);}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SezaCash POS — Topup</h1>
+    <p>Login with access code + PIN, then send a topup.</p>
+
+    <div class="gate">
+      <div class="row">
+        <div>
+          <label>Access Code</label>
+          <input id="loginCode" placeholder="e.g. DEMO-0001" />
+        </div>
+        <div>
+          <label>PIN</label>
+          <input id="loginPin" type="password" placeholder="PIN" />
+        </div>
+      </div>
+      <button class="btn" id="btnLogin">Login</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Customer phone (+509XXXXXXXX)</label>
+        <input id="phone" placeholder="+509XXXXXXXX" />
+      </div>
+      <div>
+        <label>Amount HTG</label>
+        <input id="amount" type="number" placeholder="150" />
+      </div>
+    </div>
+
+    <button class="btn" id="btnTopup">Send Topup</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const API_ROOT = window.location.origin.startsWith("file:")
+      ? "http://localhost:9090"
+      : (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"))
+        ? window.location.origin
+        : "https://api.seza.cash";
+    const API_BASE = API_ROOT + "/api";
+
+    const STORAGE_RESELLER_ID = "SEZACASH_RESELLER_ID";
+    const STORAGE_AGENT_NAME = "SEZACASH_AGENT_NAME";
+
+    async function apiFetch(path, options = {}){
+      const url = new URL(API_BASE + path);
+      const r = await fetch(url.toString(), options);
+      const ct = (r.headers.get("content-type")||"").toLowerCase();
+      const data = ct.includes("application/json") ? await r.json() : { _raw: await r.text() };
+      if (!r.ok) throw new Error(data?.error || ("HTTP " + r.status));
+      return data;
+    }
+
+    document.getElementById("btnLogin").onclick = async () => {
+      const code = document.getElementById("loginCode").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const status = document.getElementById("status");
+      status.className = "status";
+      status.textContent = "";
+      if (!code || !pin) return (status.textContent = "Code + PIN required.");
+      try{
+        const out = await apiFetch("/auth/login", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ accessCode: code, pin })
+        });
+        localStorage.setItem(STORAGE_RESELLER_ID, out.resellerId);
+        localStorage.setItem(STORAGE_AGENT_NAME, out.agentName || "POS");
+        status.className = "status ok";
+        status.textContent = "✅ Logged in as " + (out.agentName || out.resellerId);
+      }catch(err){
+        status.className = "status err";
+        status.textContent = "⚠️ " + err.message;
+      }
+    };
+
+    document.getElementById("btnTopup").onclick = async () => {
+      const status = document.getElementById("status");
+      status.className = "status";
+      status.textContent = "";
+
+      const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+      const agentName = localStorage.getItem(STORAGE_AGENT_NAME) || "";
+      const phone = document.getElementById("phone").value.trim();
+      const amountHTG = Number(document.getElementById("amount").value || 0);
+      if (!resellerId) return (status.textContent = "Login required.");
+      if (!phone) return (status.textContent = "Phone required.");
+      if (!amountHTG || amountHTG <= 0) return (status.textContent = "Amount invalid.");
+
+      try{
+        const out = await apiFetch("/topup/ht", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({ resellerId, agentName, msisdn: phone, amountHTG })
+        });
+        status.className = "status ok";
+        status.textContent = `✅ Sent. Provider=${out.provider} Sent=${out.sentHTG} HTG`;
+      }catch(err){
+        status.className = "status err";
+        status.textContent = "⚠️ " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>

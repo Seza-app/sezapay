@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SezaPay POS — Ria Cashout</title>
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root{
+      --bg0:#0b1120;
+      --bg1:#020617;
+      --ink:#e5e7eb;
+      --muted:#9ca3af;
+      --border:rgba(148,163,184,.20);
+      --border2:rgba(148,163,184,.32);
+      --shadow:0 22px 55px rgba(0,0,0,.40);
+      --radius:16px;
+
+      --good:#4ade80;
+      --warn:#fb923c;
+      --bad:#f87171;
+      --info:#38bdf8;
+
+      --primaryA:#38bdf8;
+      --primaryB:#2563eb;
+
+      --accentA:#22c55e;
+      --accentB:#16a34a;
+
+      --waA:#25D366;
+      --waB:#1faa52;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    html, body{height:100%;}
+    body{
+      margin:0;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center;
+      padding:10px 12px 12px;
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(56,189,248,.18), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(34,197,94,.14), transparent 60%),
+        linear-gradient(180deg,var(--bg0),var(--bg1));
+      color:var(--ink);
+    }
+    .wrap{width:100%;max-width:780px; padding-top:6px;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:950;color:#f97316;}
+    .badge{
+      font-size:.78rem;font-weight:900;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.03);
+      display:inline-flex;align-items:center;gap:8px;
+    }
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.02));
+      border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow);overflow:hidden;
+    }
+    .header{padding:14px;}
+    h1{margin:0;font-size:1.25rem;font-weight:950;}
+    .sub{margin-top:6px;color:var(--muted);font-size:.9rem;font-weight:700;}
+
+    /* QR section */
+    .qrSection{padding:0 14px 14px;}
+    .panel{background:rgba(15,23,42,.55);border:1px solid var(--border);border-radius:14px;padding:12px;}
+    .panelTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    .panelTitle strong{font-weight:950;}
+
+    .qrWrap{position:relative;max-width:220px;margin:0 auto;}
+    .qr{
+      width:100%;aspect-ratio:1/1;border-radius:16px;border:1px solid var(--border2);
+      background:#0b1120;object-fit:contain;display:block;
+      transform: translateY(0);
+      box-shadow:0 18px 45px rgba(0,0,0,.35);
+    }
+
+    /* animation overlay */
+    .connectLayer{pointer-events:none;position:absolute;inset:-14px;border-radius:22px;overflow:hidden;}
+    .scanLine{
+      position:absolute;left:-40%;top:-35%;width:180%;height:55px;
+      transform:rotate(18deg);
+      background:linear-gradient(90deg,transparent,rgba(56,189,248,.35),rgba(34,197,94,.25),rgba(56,189,248,.35),transparent);
+      animation:scan 2.2s linear infinite;
+      opacity:.9;
+      mix-blend-mode:screen;
+    }
+    @keyframes scan{
+      0%{transform:translateY(-80px) rotate(18deg);opacity:0}
+      15%{opacity:1}
+      100%{transform:translateY(330px) rotate(18deg);opacity:0}
+    }
+
+    /* Connection line on one row */
+    .connectionLine{
+      margin-top:6px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      font-weight:950;
+      white-space:nowrap;
+      flex-wrap:nowrap;
+      overflow:hidden;
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background:#4ade80;box-shadow:0 0 12px rgba(34,197,94,.6);
+      animation:pulse 1.2s infinite;
+    }
+    .arrow{
+      color:#38bdf8;
+      animation:blink 1.1s infinite;
+      font-weight:950;
+    }
+    @keyframes pulse{50%{transform:scale(1.3)}}
+    @keyframes blink{50%{opacity:.4}}
+
+    .hint{margin-top:10px;color:var(--muted);font-size:.85rem;font-weight:700;text-align:center;}
+    .refRed{color:#ef4444;}
+
+    .topRight{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;}
+    .iconBtn{width:34px;height:34px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);display:inline-flex;align-items:center;justify-content:center;color:#f97316;font-size:16px;font-weight:900;cursor:pointer;}
+    .metaRefs{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .metaItem{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);}
+    .metaItem span{display:block;color:var(--muted);font-size:.75rem;font-weight:800;margin-bottom:2px;}
+    .metaItem strong{font-weight:900;font-size:.83rem;word-break:break-word;}
+    @media (max-width:560px){.metaRefs{grid-template-columns:1fr;}}
+
+
+    .btnRow{
+      margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    }
+    @media (max-width:560px){
+      .btnRow{grid-template-columns:1fr;}
+      .connectionLine{justify-content:flex-start; overflow-x:auto; padding-bottom:4px;}
+    }
+    .btn{
+      padding:11px 12px;border-radius:999px;border:none;font-weight:950;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .btn.primary,
+    .btn.success,
+    .btn.ghost{
+      background:linear-gradient(135deg,#f97316,#fb923c);
+      color:#0b1120;
+      border:none;
+      box-shadow:0 6px 18px rgba(248,150,64,0.35);
+    }
+    .btn.danger{background:linear-gradient(135deg,#f87171,#ef4444);color:#330a0a;}
+    .btn.whatsapp{background:linear-gradient(135deg,var(--waA),var(--waB));color:#052e16;}
+    @media (max-width:560px){
+      .btn{padding:12px 14px;font-size:.95rem;}
+    }
+    .btn:disabled{opacity:.6;cursor:wait;}
+
+    /* Form */
+    .formGrid{
+      padding:0 14px 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:720px){ .formGrid{grid-template-columns:1fr;} }
+    .field label{font-size:.8rem;font-weight:900;color:var(--muted);display:block;margin-bottom:6px;}
+    input{
+      width:100%;padding:11px;border-radius:12px;border:1px solid var(--border2);
+      background:#0b1220;color:var(--ink);font-weight:800;outline:none;
+      font-size:16px; /* prevent mobile auto-zoom on focus */
+    }
+    input:focus{border-color:rgba(56,189,248,.6); box-shadow:0 0 0 3px rgba(56,189,248,.15);}
+
+    /* status strip */
+    .statusStrip{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 14px;border-top:1px dashed var(--border);
+      background:rgba(2,6,23,.18);
+      flex-wrap:wrap;
+    }
+    .bigBadge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      font-weight:950;
+    }
+    .dotS{width:10px;height:10px;border-radius:999px;background:var(--muted);}
+    .bb-found .dotS{background:var(--info); box-shadow:0 0 12px rgba(56,189,248,.45);}
+    .bb-pending .dotS{background:var(--warn); box-shadow:0 0 12px rgba(251,146,60,.40);}
+    .bb-paid .dotS{background:var(--good); box-shadow:0 0 12px rgba(74,222,128,.40);}
+    .bb-notfound .dotS{background:rgba(148,163,184,.65);}
+    .bb-error .dotS{background:var(--bad); box-shadow:0 0 12px rgba(248,113,113,.40);}
+
+    .statusText{
+      flex:1;
+      min-width:240px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:.88rem;
+      white-space:pre-line;
+    }
+
+    .footerActions{padding:10px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    @media (max-width:560px){.footerActions{grid-template-columns:1fr;}}
+    @media (max-height:820px){
+      .wrap{padding-top:2px;}
+      .topbar{margin-bottom:8px;}
+      .header{padding:12px;}
+      h1{font-size:1.12rem;}
+      .sub{font-size:.83rem;margin-top:4px;}
+      .qrWrap{max-width:170px;}
+      .panel{padding:10px;}
+      .formGrid{gap:8px;padding:0 12px 12px;}
+      .btn{padding:10px 11px;font-size:.9rem;}
+      input{padding:10px;}
+      .statusStrip{padding:9px 12px;}
+    }
+
+    /* Print receipt helper: hidden area */
+    #receiptPrintArea{ display:none; }
+    @media print{
+      body{ background:#fff !important; color:#000 !important; }
+      .wrap, .card, .topbar{ display:none !important; }
+      #receiptPrintArea{ display:block !important; }
+    }
+    .receipt{
+      width: 280px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 10px 8px;
+      color:#000;
+    }
+    .receipt h2{
+      margin:0 0 6px 0;
+      font-size:14px;
+      text-align:center;
+    }
+    .rline{ display:flex; justify-content:space-between; gap:10px; font-size:11px; margin:4px 0; }
+    .rmuted{ color:#333; }
+    .rhr{ border-top:1px dashed #333; margin:8px 0; }
+    .rcenter{ text-align:center; font-size:11px; margin-top:8px; }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">SezaPay POS <span class="badge" id="serviceTag">Ria Cash Pickup</span></div>
+    <div class="topRight">
+      <button class="iconBtn" id="btnServicesTop" title="Services" aria-label="Services">☰</button>
+      <div class="badge" id="agentTag">Agent</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="header">
+      <h1>Ria Cashout</h1>
+      <p class="sub">Enter MTCN — status will auto-search. You can also print a receipt.</p>
+    </div>
+
+    <div class="qrSection">
+      <div class="panel">
+        <div class="panelTitle">
+          <strong>Ria</strong>
+        </div>
+
+        <div class="qrWrap">
+          <img class="qr" src="assets/ria.png" alt="Ria QR" />
+          <div class="connectLayer"><div class="scanLine"></div></div>
+        </div>
+
+        <div class="connectionLine" aria-label="connection">
+          <span class="pill"><span class="dot"></span> Ria</span>
+          <span class="arrow">→ connecting →</span>
+          <span class="pill">
+            <span class="dot" style="background:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.55)"></span>
+            SezaPay
+          </span>
+        </div>
+
+        <div class="metaRefs">
+          <div class="metaItem">
+            <span>Reference</span>
+            <strong id="refText" class="mono refRed">SZC</strong>
+          </div>
+          <div class="metaItem">
+            <span>Agent Name</span>
+            <strong id="refAgent">—</strong>
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button class="btn primary" id="btnCopyRef">Copy Ref</button>
+          <button class="btn whatsapp" id="btnWhatsApp">WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="formGrid">
+      <div class="panel">
+        <div class="panelTitle">
+          <strong>Search Transfer</strong>
+          <span class="badge" id="miniBadge">Auto</span>
+        </div>
+
+        <div class="field">
+          <label>MTCN</label>
+          <input id="c_mtcn" placeholder="Enter MTCN" inputmode="numeric" autocomplete="off" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+          <button class="btn success" id="btnSearch">Search Transfer</button>
+          <button class="btn ghost" id="btnPrint" disabled>Print Receipt</button>
+        </div>
+
+        <div style="margin-top:10px;color:var(--muted);font-weight:800;font-size:.86rem;">
+          Auto-search triggers after you stop typing.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panelTitle">
+          <strong>Receiver Info</strong>
+          <span class="badge">Optional</span>
+        </div>
+
+        <div class="field">
+          <label>Receiver Name</label>
+          <input id="c_receiver" placeholder="Receiver name" autocomplete="name" />
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>Receiver Phone</label>
+          <input id="c_phone" placeholder="Receiver phone" autocomplete="tel" />
+        </div>
+      </div>
+    </div>
+
+    <div class="statusStrip">
+      <div id="statusBadge" class="bigBadge bb-notfound">
+        <span class="dotS"></span>
+        <span id="statusLabel">NOT SEARCHED</span>
+      </div>
+      <div id="statusText" class="statusText">Enter an MTCN to search.</div>
+    </div>
+
+    
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="receiptPrintArea">
+  <div class="receipt" id="receiptNode">
+    <h2>SezaPay POS</h2>
+    <div class="rcenter rmuted">Ria Cash Pickup</div>
+    <div class="rhr"></div>
+
+    <div class="rline"><span>POS</span><span id="r_pos" class="mono">POS</span></div>
+    <div class="rline"><span>Ref</span><span id="r_ref" class="mono">SZC</span></div>
+    <div class="rline"><span>MTCN</span><span id="r_mtcn" class="mono">—</span></div>
+    <div class="rline"><span>Status</span><span id="r_status" class="mono">—</span></div>
+    <div class="rline"><span>Receiver</span><span id="r_recv" class="mono">—</span></div>
+    <div class="rline"><span>Phone</span><span id="r_phone" class="mono">—</span></div>
+    <div class="rline"><span>Amount</span><span id="r_amount" class="mono">—</span></div>
+
+    <div class="rhr"></div>
+    <div class="rline"><span>Date</span><span id="r_time" class="mono">—</span></div>
+    <div class="rcenter rmuted">Thank you</div>
+  </div>
+</div>
+
+<script>
+  // ---- API base (same style) ----
+  const API_ROOT = window.location.origin.startsWith("file:")
+    ? "http://localhost:9090"
+    : (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"))
+      ? window.location.origin
+      : "https://api.seza.cash";
+  const API_BASE = API_ROOT + "/api";
+
+  const STORAGE_RESELLER_ID="SEZACASH_RESELLER_ID";
+  const STORAGE_AGENT_NAME="SEZACASH_AGENT_NAME";
+
+  // WhatsApp number is NOT displayed anywhere in UI.
+  const WHATSAPP_NUMBER="15000000000";
+
+  async function apiFetch(path, options = {}){
+    const url = new URL(API_BASE + path);
+    const r = await fetch(url.toString(), options);
+    const ct = (r.headers.get("content-type")||"").toLowerCase();
+    const data = ct.includes("application/json") ? await r.json() : { _raw: await r.text() };
+    if (!r.ok) throw new Error(data?.error || ("HTTP " + r.status));
+    return data;
+  }
+
+  // ---- POS tag + ref ----
+  const qp = new URLSearchParams(window.location.search);
+  const ridQ = (qp.get("resellerId") || "").trim();
+  const agentQ = (qp.get("agentName") || "").trim();
+  const serviceQ = (qp.get("service") || "").trim();
+
+  const rid=(ridQ || localStorage.getItem(STORAGE_RESELLER_ID) || "").trim();
+  const posId=(agentQ || localStorage.getItem(STORAGE_AGENT_NAME) || rid || "POS").trim();
+  const serviceName = serviceQ || "Ria Cash Pickup";
+
+  document.getElementById("agentTag").textContent=posId || "Agent";
+  document.getElementById("serviceTag").textContent=serviceName;
+
+  const ref=rid?`SZC-${rid}`:"SZC";
+  document.getElementById("refText").textContent=ref;
+  document.getElementById("refAgent").textContent=posId || "—";
+
+  document.getElementById("btnCopyRef").onclick=async ()=>{
+    try{
+      await navigator.clipboard.writeText(ref);
+      setStatusUI("FOUND", "✅ Reference copied.");
+    }catch{
+      setStatusUI("FOUND", ref);
+    }
+  };
+
+  document.getElementById("btnWhatsApp").onclick=()=>{
+    const mtcn = document.getElementById("c_mtcn").value.trim();
+    const msg=`Hello SezaPay, I need help with a Ria transfer. Ref: ${ref}${mtcn?` | MTCN: ${mtcn}`:""}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank","noopener,noreferrer");
+  };
+
+  function goServices(){
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    window.location.href="seza://services";
+  }
+
+  document.getElementById("btnServicesTop").onclick=goServices;
+
+  // ---- Status badge helpers ----
+  function setBadge(kind, label){
+    const el = document.getElementById("statusBadge");
+    const t  = document.getElementById("statusLabel");
+    el.className = "bigBadge " + ({
+      FOUND:"bb-found",
+      PENDING:"bb-pending",
+      PAID:"bb-paid",
+      NOT_FOUND:"bb-notfound",
+      ERROR:"bb-error",
+      IDLE:"bb-notfound"
+    }[kind] || "bb-notfound");
+    t.textContent = label || kind;
+  }
+
+  function setStatusUI(kind, text){
+    setBadge(kind, kind.replace("_"," "));
+    document.getElementById("statusText").textContent = text || "";
+  }
+
+  // ---- Transfer state (for printing) ----
+  let lastTransfer = null; // { status, transfer, checkedAt }
+  const btnPrint = document.getElementById("btnPrint");
+
+  function updatePrintAvailability(){
+    // allow printing if we have searched at least once (even not found) OR a PAID/FOUND status.
+    const ok = !!lastTransfer;
+    btnPrint.disabled = !ok;
+  }
+
+  // ---- Auto-search (debounced) ----
+  let debounceT = null;
+  let inFlight = 0;
+
+  async function fetchTransferStatus(mtcn){
+    // Endpoint contract:
+    // GET /api/pos/remittance/status?mtcn=...
+    // -> { ok:true, status:"FOUND|PENDING|PAID|NOT_FOUND", transfer?:{...} }
+    const u = new URL(API_BASE + "/pos/remittance/status");
+    u.searchParams.set("mtcn", mtcn);
+    const r = await fetch(u.toString(), { method:"GET" });
+    const ct = (r.headers.get("content-type")||"").toLowerCase();
+    const data = ct.includes("application/json") ? await r.json() : { _raw: await r.text() };
+    if (!r.ok) throw new Error(data?.error || ("HTTP " + r.status));
+    return data;
+  }
+
+  function normalizeStatus(s){
+    const x = String(s||"").trim().toUpperCase();
+    if (["FOUND","PENDING","PAID","NOT_FOUND"].includes(x)) return x;
+    // fallback mapping
+    if (x.includes("PAID") || x.includes("SUCCESS")) return "PAID";
+    if (x.includes("PEND")) return "PENDING";
+    if (x.includes("NOT")) return "NOT_FOUND";
+    return "FOUND";
+  }
+
+  function fillReceiverFromTransfer(tr){
+    if (!tr) return;
+    const rn = tr.receiverName || tr.receiver || tr.payeeName || "";
+    const rp = tr.receiverPhone || tr.phone || tr.mobile || "";
+    const amount = tr.amount || tr.sendAmount || tr.payoutAmount || null;
+    const currency = tr.currency || tr.currencyCode || "";
+
+    const inName = document.getElementById("c_receiver");
+    const inPhone = document.getElementById("c_phone");
+    if (rn && !inName.value.trim()) inName.value = rn;
+    if (rp && !inPhone.value.trim()) inPhone.value = rp;
+
+    return { amount, currency };
+  }
+
+  async function doSearch(mtcn, { silent=false } = {}){
+    const token = ++inFlight;
+    lastTransfer = null;
+    updatePrintAvailability();
+
+    if (!silent){
+      setBadge("FOUND","SEARCHING");
+      document.getElementById("statusText").textContent = "Searching transfer status…";
+    }
+
+    try{
+      const out = await fetchTransferStatus(mtcn);
+      if (token !== inFlight) return; // ignore stale
+
+      const status = normalizeStatus(out.status || out.state || out.result || "FOUND");
+      const transfer = out.transfer || out.remittance || out.data || null;
+
+      const extra = fillReceiverFromTransfer(transfer) || {};
+      const amountText = (extra.amount != null)
+        ? `${Number(extra.amount)} ${String(extra.currency||"").toUpperCase() || ""}`.trim()
+        : (transfer?.amountText || "");
+
+      // create message
+      let msg = "";
+      if (status === "NOT_FOUND"){
+        msg = "No transfer found for this MTCN.";
+      } else if (status === "PENDING"){
+        msg = "Transfer found but still pending.";
+      } else if (status === "PAID"){
+        msg = "Transfer is marked as PAID.";
+      } else {
+        msg = "Transfer found.";
+      }
+
+      if (transfer){
+        const rname = transfer.receiverName || transfer.receiver || transfer.payeeName || document.getElementById("c_receiver").value.trim() || "—";
+        const rphone = transfer.receiverPhone || transfer.phone || transfer.mobile || document.getElementById("c_phone").value.trim() || "—";
+        msg += `\nReceiver: ${rname}`;
+        msg += `\nPhone: ${rphone}`;
+        if (amountText) msg += `\nAmount: ${amountText}`;
+      }
+
+      lastTransfer = { status, transfer, checkedAt: Date.now(), amountText };
+      setStatusUI(status === "NOT_FOUND" ? "NOT_FOUND" : status, msg);
+      document.getElementById("miniBadge").textContent = "Auto";
+      updatePrintAvailability();
+    } catch (e){
+      if (token !== inFlight) return;
+      lastTransfer = { status:"ERROR", transfer:null, checkedAt: Date.now() };
+      setStatusUI("ERROR", "⚠️ " + (e.message || e));
+      document.getElementById("miniBadge").textContent = "Error";
+      updatePrintAvailability();
+    }
+  }
+
+  const mtcnInput = document.getElementById("c_mtcn");
+  mtcnInput.addEventListener("input", () => {
+    const mtcn = mtcnInput.value.trim();
+    clearTimeout(debounceT);
+    if (!mtcn){
+      lastTransfer = null;
+      setStatusUI("IDLE", "Enter an MTCN to search.");
+      document.getElementById("miniBadge").textContent = "Auto";
+      updatePrintAvailability();
+      return;
+    }
+    debounceT = setTimeout(() => doSearch(mtcn, { silent:false }), 550);
+  });
+
+  // Manual search
+  document.getElementById("btnSearch").onclick = async () => {
+    const mtcn = mtcnInput.value.trim();
+    if (!mtcn) return setStatusUI("ERROR","MTCN is required.");
+    document.getElementById("miniBadge").textContent = "Manual";
+    await doSearch(mtcn, { silent:false });
+  };
+
+  // Print receipt
+  document.getElementById("btnPrint").onclick = () => {
+    // Fill receipt fields from latest state
+    const mtcn = mtcnInput.value.trim() || "—";
+    const rname = document.getElementById("c_receiver").value.trim() || (lastTransfer?.transfer?.receiverName || lastTransfer?.transfer?.receiver || "—");
+    const rphone = document.getElementById("c_phone").value.trim() || (lastTransfer?.transfer?.receiverPhone || lastTransfer?.transfer?.phone || "—");
+    const status = (lastTransfer?.status || "—");
+    const amountText =
+      lastTransfer?.amountText ||
+      (lastTransfer?.transfer?.amountText) ||
+      (() => {
+        const a = lastTransfer?.transfer?.amount || lastTransfer?.transfer?.sendAmount || null;
+        const c = lastTransfer?.transfer?.currency || lastTransfer?.transfer?.currencyCode || "";
+        return (a != null) ? `${Number(a)} ${String(c||"").toUpperCase()}`.trim() : "—";
+      })();
+
+    const dt = new Date();
+    const timeStr = dt.toLocaleString();
+
+    document.getElementById("r_pos").textContent = posId;
+    document.getElementById("r_ref").textContent = ref;
+    document.getElementById("r_mtcn").textContent = mtcn;
+    document.getElementById("r_status").textContent = status;
+    document.getElementById("r_recv").textContent = rname;
+    document.getElementById("r_phone").textContent = rphone;
+    document.getElementById("r_amount").textContent = amountText || "—";
+    document.getElementById("r_time").textContent = timeStr;
+
+    window.print();
+  };
+
+  // initial UI
+  setStatusUI("IDLE", "Enter an MTCN to search.");
+</script>
+</body>
+</html>

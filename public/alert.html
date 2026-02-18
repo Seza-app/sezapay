@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>SezaCash Alert</title>
+  <style>
+    :root{
+      --bg:#f7f3ee;
+      --card:#ffffff;
+      --line:#e7ddd0;
+      --ink:#111827;
+      --muted:#6b7280;
+      --red:#d8182b;
+      --red2:#ef4444;
+      --ok:#166534;
+      --okBg:#dcfce7;
+      --warn:#b45309;
+      --warnBg:#fef3c7;
+      --bad:#991b1b;
+      --badBg:#fee2e2;
+      --info:#1d4ed8;
+      --infoBg:#dbeafe;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1000px 700px at 10% -30%, rgba(216,24,43,.18), transparent 60%),
+        radial-gradient(900px 600px at 120% 130%, rgba(239,68,68,.14), transparent 55%),
+        var(--bg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(640px,100%);
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      background:var(--card);
+      box-shadow:0 25px 45px rgba(17,24,39,.12);
+    }
+    .head{
+      padding:18px 18px 14px;
+      color:#fff;
+      background:linear-gradient(135deg, var(--red), var(--red2));
+    }
+    .brand{
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      opacity:.9;
+      font-weight:800;
+    }
+    .title{
+      margin-top:6px;
+      font-size:24px;
+      line-height:1.1;
+      font-weight:900;
+    }
+    .sub{
+      margin-top:5px;
+      font-size:13px;
+      opacity:.96;
+    }
+    .body{ padding:16px 18px 18px; }
+    .status{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .dot{
+      width:30px;
+      height:30px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      border:1px solid transparent;
+      font-size:15px;
+      line-height:1;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding:7px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.02em;
+      text-transform:uppercase;
+    }
+    .status.ok .dot,.status.ok .badge{ color:var(--ok); background:var(--okBg); border-color:#bbf7d0; }
+    .status.warn .dot,.status.warn .badge{ color:var(--warn); background:var(--warnBg); border-color:#fde68a; }
+    .status.bad .dot,.status.bad .badge{ color:var(--bad); background:var(--badBg); border-color:#fecaca; }
+    .status.info .dot,.status.info .badge{ color:var(--info); background:var(--infoBg); border-color:#bfdbfe; }
+    .msg{
+      margin-top:12px;
+      font-size:15px;
+      font-weight:800;
+      line-height:1.4;
+    }
+    .details{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      border-bottom:1px solid var(--line);
+      padding:10px 12px;
+      font-size:13px;
+    }
+    .row:last-child{ border-bottom:none; }
+    .k{
+      width:130px;
+      flex:0 0 130px;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .v{
+      font-size:12px;
+      line-height:1.35;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break:break-word;
+    }
+    .actions{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:10px 13px;
+      font-size:13px;
+      font-weight:800;
+      text-decoration:none;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn.primary{
+      color:#fff;
+      background:linear-gradient(135deg, var(--red), var(--red2));
+    }
+    .btn.ghost{
+      color:#374151;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .tiny{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="brand">SezaCash Alert</div>
+      <div class="title" id="title">Alert</div>
+      <div class="sub" id="subtitle">Transaction update</div>
+    </div>
+    <div class="body">
+      <div class="status info" id="statusBox">
+        <div class="dot" id="statusIcon">i</div>
+        <div class="badge" id="statusBadge">info</div>
+      </div>
+      <div class="msg" id="message">Operation update.</div>
+
+      <div class="details">
+        <div class="row"><div class="k">Module</div><div class="v" id="dModule">moncash</div></div>
+        <div class="row"><div class="k">Event</div><div class="v" id="dEvent">alert</div></div>
+        <div class="row"><div class="k">Reference</div><div class="v" id="dRef">-</div></div>
+        <div class="row"><div class="k">Reseller</div><div class="v" id="dReseller">-</div></div>
+        <div class="row"><div class="k">Status</div><div class="v" id="dStatus">-</div></div>
+        <div class="row"><div class="k">Amount</div><div class="v" id="dAmount">-</div></div>
+        <div class="row"><div class="k">Code</div><div class="v" id="dCode">-</div></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn primary" id="btnPrimary" href="seza://services">Return To Services</a>
+        <button class="btn ghost" id="btnClose" type="button">Close</button>
+      </div>
+
+      <div class="tiny" id="tiny">
+        You can close this page after reading this alert.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(location.search);
+      const $ = (id) => document.getElementById(id);
+      const statusBox = $("statusBox");
+      const statusIcon = $("statusIcon");
+      const statusBadge = $("statusBadge");
+
+      function pick() {
+        const raw = (qs.get("type") || qs.get("level") || qs.get("status") || "info")
+          .trim()
+          .toLowerCase();
+        if (["success", "ok", "paid", "confirmed"].includes(raw)) return "ok";
+        if (["warning", "warn", "pending"].includes(raw)) return "warn";
+        if (["error", "failed", "fail", "danger", "cancelled", "canceled", "rejected"].includes(raw)) return "bad";
+        return "info";
+      }
+
+      function setType(t) {
+        statusBox.className = "status " + t;
+        if (t === "ok") {
+          statusIcon.textContent = "✓";
+          statusBadge.textContent = "success";
+        } else if (t === "warn") {
+          statusIcon.textContent = "!";
+          statusBadge.textContent = "warning";
+        } else if (t === "bad") {
+          statusIcon.textContent = "x";
+          statusBadge.textContent = "error";
+        } else {
+          statusIcon.textContent = "i";
+          statusBadge.textContent = "info";
+        }
+      }
+
+      function text(name, fallback) {
+        const v = (qs.get(name) || "").trim();
+        return v || fallback;
+      }
+
+      const t = pick();
+      setType(t);
+
+      $("title").textContent = text("title", "SezaCash Alert");
+      $("subtitle").textContent = text("subtitle", "Transaction update");
+      $("message").textContent = text("message", "Operation update.");
+      $("dModule").textContent = text("module", "moncash");
+      $("dEvent").textContent = text("event", "alert");
+      $("dRef").textContent = text("ref", text("reference", "-"));
+      $("dReseller").textContent = text("resellerId", "-");
+      $("dStatus").textContent = text("status", "-");
+      $("dAmount").textContent = text("amount", "-");
+      $("dCode").textContent = text("code", "-");
+
+      const actionUrl = text("actionUrl", "seza://services");
+      const actionText = text("actionText", "Return To Services");
+      const fallbackUrl = text("fallbackUrl", "https://sezacash.com");
+      $("btnPrimary").href = actionUrl;
+      $("btnPrimary").textContent = actionText;
+      $("btnPrimary").addEventListener("click", function () {
+        setTimeout(function () {
+          location.href = fallbackUrl;
+        }, 450);
+      });
+
+      const closeIn = Number(text("closeIn", "0"));
+      if (Number.isFinite(closeIn) && closeIn > 0) {
+        let left = Math.max(1, Math.floor(closeIn));
+        $("tiny").textContent = "Auto close in " + left + "s";
+        const iv = setInterval(function () {
+          left -= 1;
+          $("tiny").textContent = "Auto close in " + left + "s";
+          if (left <= 0) {
+            clearInterval(iv);
+            window.close();
+          }
+        }, 1000);
+      }
+
+      $("btnClose").addEventListener("click", function () {
+        window.close();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>SezaCash – Carte Haïti Revendeurs (Satellite)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <style>
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    html,body{
+      height:100%;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+      background:#020617;
+      color:#e5f0ff;
+    }
+    body{
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      padding:8px 16px;
+      background:rgba(15,23,42,0.95);
+      border-bottom:1px solid rgba(148,163,184,0.3);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      z-index:1000;
+    }
+    header .title-block{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    header h1{
+      font-size:16px;
+      font-weight:600;
+      letter-spacing:0.02em;
+    }
+    header p{
+      font-size:11px;
+      color:#9ca3af;
+    }
+    .stats{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      font-size:11px;
+    }
+    .chip{
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.4);
+      background:rgba(15,23,42,0.8);
+      display:flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+    .chip-dot{
+      width:8px;height:8px;border-radius:50%;
+    }
+    .chip-dot.active{ background:#22c55e; }
+    .chip-dot.low{ background:#eab308; }
+    .chip-dot.offline{ background:#ef4444; }
+
+    main{
+      flex:1;
+      display:flex;
+      min-height:0;
+    }
+    #map{
+      flex:1;
+      min-height:0;
+      position:relative;
+    }
+
+    .map-overlay{
+      position:absolute;
+      top:8px;
+      right:8px;
+      z-index:900;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      max-width:260px;
+    }
+    .panel{
+      background:rgba(15,23,42,0.96);
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,0.3);
+      box-shadow:0 18px 45px rgba(15,23,42,0.85);
+      padding:10px 12px;
+      backdrop-filter:blur(14px);
+    }
+    .panel h2{
+      font-size:13px;
+      margin-bottom:6px;
+      font-weight:600;
+    }
+    .panel small{
+      font-size:10px;
+      color:#9ca3af;
+    }
+    .filters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .filter-btn{
+      font-size:10px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.4);
+      background:rgba(15,23,42,0.9);
+      cursor:pointer;
+      transition:all 0.15s ease;
+    }
+    .filter-btn.active{
+      background:#0ea5e9;
+      border-color:#38bdf8;
+      color:#0f172a;
+      font-weight:600;
+    }
+    .search-box{
+      margin-top:6px;
+      display:flex;
+      gap:6px;
+    }
+    .search-box input{
+      flex:1;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.4);
+      background:#020617;
+      color:#e5f0ff;
+      outline:none;
+    }
+    .search-box button{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:none;
+      background:#0ea5e9;
+      color:#0f172a;
+      cursor:pointer;
+      font-weight:500;
+    }
+    .legend-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:11px;
+      margin-top:4px;
+      flex-wrap:wrap;
+    }
+    .legend-item{
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .legend-dot{
+      width:8px;height:8px;border-radius:999px;
+    }
+    .legend-dot.active{ background:#22c55e; }
+    .legend-dot.offline{ background:#ef4444; }
+    .legend-dot.low{ background:#eab308; }
+
+    .leaflet-container{
+      width:100%;
+      height:100%;
+    }
+
+    @media (max-width:768px){
+      header{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .map-overlay{
+        max-width:100%;
+        left:8px;
+      }
+    }
+  </style>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+</head>
+<body>
+  <header>
+    <div class="title-block">
+      <h1>SezaCash – Carte Revendeurs Haïti</h1>
+      <p>Vue satellite en temps quasi réel des points de vente SezaCash (par chef-lieu &amp; zone)</p>
+    </div>
+    <div class="stats" id="globalStats">
+      <div class="chip">
+        <span class="chip-dot active"></span>
+        <span>Total: …</span>
+      </div>
+      <div class="chip">
+        <span class="chip-dot active"></span>
+        <span>Actifs: …</span>
+      </div>
+      <div class="chip">
+        <span class="chip-dot low"></span>
+        <span>24h topups: …</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="map">
+      <div class="map-overlay">
+        <div class="panel">
+          <h2>Filtres &amp; recherche</h2>
+          <small>Filtre par statut / tags ou rechercher un revendeur par nom ou ville.</small>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">Tous</button>
+            <button class="filter-btn" data-filter="active">Actifs</button>
+            <button class="filter-btn" data-filter="offline">Offline</button>
+            <button class="filter-btn" data-filter="low_balance">Solde bas</button>
+            <button class="filter-btn" data-filter="most_active">Plus actifs</button>
+            <button class="filter-btn" data-filter="top">Top zone</button>
+          </div>
+          <div class="search-box">
+            <input id="searchInput" type="text" placeholder="Rechercher par agent ou ville…" />
+            <button id="searchClearBtn">X</button>
+          </div>
+          <div class="legend-row">
+            <div class="legend-item">
+              <span class="legend-dot active"></span><span>Actif</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot offline"></span><span>Offline</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot low"></span><span>Solde bas (&lt; 100 HTG)</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="lastUpdatePanel">
+          <h2>Mise à jour</h2>
+          <small id="lastUpdateText">Chargement…</small>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    // Mapbox token (same as your original)
+    const MAPBOX_TOKEN = "YOUR_MAPBOX_ACCESS_TOKEN_HERE";
+
+    // Backend endpoint
+    // Expected shape: { totalResellers, activeResellers, last24hCount, updatedAt, resellers: [ {...} ] }
+    const API_URL = "https://api.seza.cash/dashboard/resellers";
+
+    // Refresh interval
+    const REFRESH_MS = 60000;
+
+    // Haiti rough bounds
+    const HAITI_BOUNDS = {
+      minLat: 17.0,
+      maxLat: 21.0,
+      minLng: -76.0,
+      maxLng: -70.0,
+      centerLat: 18.97,
+      centerLng: -72.29
+    };
+
+    // ---- Map init ----
+    const map = L.map("map", {
+      center: [HAITI_BOUNDS.centerLat, HAITI_BOUNDS.centerLng],
+      zoom: 7,
+      minZoom: 6,
+      maxZoom: 18,
+      zoomControl: true
+    });
+
+    const hasMapboxToken = MAPBOX_TOKEN && MAPBOX_TOKEN !== "YOUR_MAPBOX_ACCESS_TOKEN_HERE";
+    const tileUrl = hasMapboxToken
+      ? "https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/{z}/{x}/{y}?access_token=" +
+        MAPBOX_TOKEN
+      : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const tileOptions = hasMapboxToken
+      ? {
+          tileSize: 512,
+          zoomOffset: -1,
+          attribution:
+            '© <a href="https://www.openstreetmap.org/">OSM</a> + © <a href="https://www.mapbox.com/">Mapbox</a>',
+          maxZoom: 19
+        }
+      : {
+          attribution: '© <a href="https://www.openstreetmap.org/">OpenStreetMap</a>',
+          maxZoom: 19
+        };
+
+    L.tileLayer(tileUrl, tileOptions).addTo(map);
+
+    const markers = [];
+    let currentFilter = "all";
+    let currentSearch = "";
+    let uiReady = false;
+
+    function normalizeText(t) {
+      if (!t) return "";
+      return t
+        .toString()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function updateGlobalStats(data) {
+      const statsEl = document.getElementById("globalStats");
+      statsEl.innerHTML = "";
+
+      const makeChip = (dotClass, label) => {
+        const div = document.createElement("div");
+        div.className = "chip";
+        const dot = document.createElement("span");
+        dot.className = "chip-dot " + dotClass;
+        const span = document.createElement("span");
+        span.textContent = label;
+        div.appendChild(dot);
+        div.appendChild(span);
+        return div;
+      };
+
+      statsEl.appendChild(makeChip("active", `Total: ${data.totalResellers ?? "0"}`));
+      statsEl.appendChild(makeChip("active", `Actifs: ${data.activeResellers ?? "0"}`));
+      statsEl.appendChild(makeChip("low", `Topups 24h: ${data.last24hCount ?? "0"}`));
+    }
+
+    function updateLastUpdate(ts) {
+      const panelText = document.getElementById("lastUpdateText");
+      if (!ts) {
+        panelText.textContent = "Dernière mise à jour inconnue.";
+        return;
+      }
+      const d = new Date(ts);
+      panelText.textContent = `Données mises à jour le ${d.toLocaleString("fr-HT")}`;
+    }
+
+    function isInHaiti(lat, lng) {
+      return (
+        lat >= HAITI_BOUNDS.minLat &&
+        lat <= HAITI_BOUNDS.maxLat &&
+        lng >= HAITI_BOUNDS.minLng &&
+        lng <= HAITI_BOUNDS.maxLng
+      );
+    }
+
+    function distanceToHaitiCenter(lat, lng) {
+      const dLat = lat - HAITI_BOUNDS.centerLat;
+      const dLng = lng - HAITI_BOUNDS.centerLng;
+      return Math.sqrt(dLat * dLat + dLng * dLng);
+    }
+
+    // 🔧 Build best guess coordinates for Haiti from whatever backend sends
+    function resolveHaitiCoords(row) {
+      let latRaw =
+        row.geo_lat ??
+        row.latitude ??
+        row.lat ??
+        row.lat_deg ??
+        row.location_lat ??
+        null;
+
+      let lngRaw =
+        row.geo_lng ??
+        row.longitude ??
+        row.lng ??
+        row.lng_deg ??
+        row.location_lng ??
+        null;
+
+      // Combined string like "lat,lng" or "lng,lat"
+      if ((latRaw == null || lngRaw == null)) {
+        const combo = row.geo || row.location || row.coords;
+        if (combo && typeof combo === "string" && combo.includes(",")) {
+          const parts = combo.split(",");
+          if (parts.length >= 2) {
+            latRaw = parts[0].trim();
+            lngRaw = parts[1].trim();
+          }
+        }
+      }
+
+      let lat0 = Number(latRaw);
+      let lng0 = Number(lngRaw);
+
+      if (!Number.isFinite(lat0) || !Number.isFinite(lng0)) {
+        console.warn("Invalid numeric coords from backend:", latRaw, lngRaw, row);
+        return null;
+      }
+
+      // Generate candidate variations
+      const candidates = [];
+
+      // 1) As is
+      candidates.push({ lat: lat0, lng: lng0 });
+
+      // 2) Swapped
+      candidates.push({ lat: lng0, lng: lat0 });
+
+      // 3) As is but fix sign assumptions for Haiti
+      candidates.push({ lat: Math.abs(lat0), lng: -Math.abs(lng0) });
+
+      // 4) Swapped + sign fix
+      candidates.push({ lat: Math.abs(lng0), lng: -Math.abs(lat0) });
+
+      // 5) As is but enforce longitude negative if in plausible range
+      candidates.push({
+        lat: lat0,
+        lng: lng0 > 0 ? -lng0 : lng0
+      });
+
+      // 6) Swapped + enforce longitude negative
+      candidates.push({
+        lat: lng0,
+        lng: lat0 > 0 ? -lat0 : lat0
+      });
+
+      // Validate each candidate, pick the one closest to Haiti center,
+      // with preference for those actually inside Haiti bounds
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const c of candidates) {
+        if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) continue;
+        if (Math.abs(c.lat) > 90 || Math.abs(c.lng) > 180) continue;
+
+        const inHaiti = isInHaiti(c.lat, c.lng);
+        const dist = distanceToHaitiCenter(c.lat, c.lng);
+
+        // Inside Haiti gets huge bonus
+        const score = inHaiti ? dist : dist + 100; // outside gets +100 penalty
+
+        if (score < bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+
+      if (!best) {
+        console.warn("All candidate coords invalid for reseller row:", row);
+        return null;
+      }
+
+      // Debug to console to verify transformation
+      console.debug("Resolved coords:", { lat0, lng0, best, rowId: row.reseller_id || row.id });
+
+      return best;
+    }
+
+    function markerColorFor(reseller) {
+      if (reseller.status === "offline") return "#ef4444"; // red
+      if ((reseller.tags || []).includes("low_balance")) return "#eab308"; // yellow
+      if ((reseller.tags || []).includes("top")) return "#0ea5e9"; // cyan
+      return "#22c55e"; // green
+    }
+
+    function markerRadiusFor(reseller) {
+      const tags = reseller.tags || [];
+      if (tags.includes("top") || tags.includes("most_active")) return 9;
+      return 6;
+    }
+
+    function buildPopupContent(r) {
+      const tags = (r.tags || []).join(", ") || "Aucun";
+      const balance = Number(r.balance || r.balance_htg || 0).toFixed(2);
+      const vol24 = r.volume24h || r.topups24h || 0;
+
+      return `
+        <div style="min-width:180px;">
+          <div style="font-weight:600;font-size:13px;margin-bottom:4px;">
+            ${r.name || r.agent_name || "Agent sans nom"}
+          </div>
+          <div style="font-size:11px;color:#cbd5f5;margin-bottom:4px;">
+            Zone: <strong>${r.city || r.commune || "Non renseignée"}</strong><br/>
+            Statut: <strong>${r.status || "–"}</strong>
+          </div>
+          <div style="font-size:11px;margin-bottom:4px;">
+            Solde: <strong>${balance} HTG</strong><br/>
+            Topups 24h: <strong>${vol24}</strong>
+          </div>
+          <div style="font-size:10px;color:#9ca3af;">
+            Tags: ${tags}
+          </div>
+        </div>
+      `;
+    }
+
+    function applyFiltersAndSearch() {
+      const searchNorm = normalizeText(currentSearch);
+
+      markers.forEach(({ reseller, marker }) => {
+        const tags = reseller.tags || [];
+        const status = reseller.status;
+        let visible = true;
+
+        if (currentFilter !== "all") {
+          if (currentFilter === "active") {
+            visible = status === "active";
+          } else if (currentFilter === "offline") {
+            visible = status === "offline";
+          } else {
+            visible = tags.includes(currentFilter);
+          }
+        }
+
+        if (visible && searchNorm) {
+          const hay = normalizeText(
+            `${reseller.name} ${reseller.agent_name} ${reseller.city} ${reseller.commune}`
+          );
+          if (!hay.includes(searchNorm)) visible = false;
+        }
+
+        if (visible) {
+          if (!map.hasLayer(marker)) marker.addTo(map);
+        } else {
+          if (map.hasLayer(marker)) map.removeLayer(marker);
+        }
+      });
+    }
+
+    function setupUI() {
+      if (uiReady) return;
+      uiReady = true;
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".filter-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.getAttribute("data-filter");
+          applyFiltersAndSearch();
+        });
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("searchClearBtn");
+
+      searchInput.addEventListener("input", () => {
+        currentSearch = searchInput.value || "";
+        applyFiltersAndSearch();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        currentSearch = "";
+        applyFiltersAndSearch();
+      });
+    }
+
+    function clearMarkers() {
+      markers.forEach(({ marker }) => {
+        if (map.hasLayer(marker)) {
+          map.removeLayer(marker);
+        }
+      });
+      markers.length = 0;
+    }
+
+    async function loadResellers() {
+      try {
+        const res = await fetch(API_URL, { method: "GET" });
+        if (!res.ok) {
+          console.error("API /dashboard/resellers error status:", res.status);
+          document.getElementById("lastUpdateText").textContent =
+            "Erreur de chargement des données (" + res.status + ").";
+          return;
+        }
+
+        const data = await res.json();
+        console.log("Dashboard data:", data);
+
+        updateGlobalStats(data);
+        updateLastUpdate(data.updatedAt);
+
+        const list = data.resellers || [];
+        if (!list.length) {
+          document.getElementById("lastUpdateText").textContent =
+            "Aucun revendeur trouvé. Vérifiez la base de données.";
+        }
+
+        clearMarkers();
+
+        const bounds = [];
+        const coordCounts = {};
+
+        list.forEach((r) => {
+          const fixed = resolveHaitiCoords(r);
+          if (!fixed) return;
+
+          let { lat, lng } = fixed;
+
+          // Spread overlapping points a little so you see multiple agents on same spot
+          const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+          coordCounts[key] = (coordCounts[key] || 0) + 1;
+          const idx = coordCounts[key] - 1;
+          if (idx > 0) {
+            const offset = 0.0015; // ~150 m
+            const angle = idx * (Math.PI / 4);
+            lat = lat + Math.cos(angle) * offset;
+            lng = lng + Math.sin(angle) * offset;
+          }
+
+          const color = markerColorFor(r);
+          const radius = markerRadiusFor(r);
+
+          const marker = L.circleMarker([lat, lng], {
+            radius,
+            color,
+            weight: 1,
+            fillColor: color,
+            fillOpacity: 0.9
+          }).bindPopup(buildPopupContent(r));
+
+          marker.addTo(map);
+          markers.push({ reseller: r, marker });
+          bounds.push([lat, lng]);
+        });
+
+        applyFiltersAndSearch();
+
+        if (bounds.length > 0) {
+          map.fitBounds(bounds, { padding: [40, 40] });
+        } else {
+          map.setView([HAITI_BOUNDS.centerLat, HAITI_BOUNDS.centerLng], 7);
+        }
+
+        setupUI();
+      } catch (err) {
+        console.error("Error loading resellers:", err);
+        document.getElementById("lastUpdateText").textContent =
+          "Erreur interne lors du chargement de la carte.";
+      }
+    }
+
+    // Initial load + periodic refresh
+    loadResellers();
+    setInterval(loadResellers, REFRESH_MS);
+  </script>
+</body>
+</html>

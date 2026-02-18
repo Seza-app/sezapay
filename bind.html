@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SezaCash — Lier un appareil (Bind)</title>
+  <meta name="description" content="Lier un appareil (web/POS) via bind token serveur." />
+  <meta name="theme-color" content="#10a5ff" />
+  <style>
+    :root{
+      --primary:#10a5ff; --primary-2:#7fd0ff; --ink:#0e1b2a; --muted:#6b7b8d;
+      --bg-1:#eaf7ff; --bg-2:#f7fbff; --surface:#ffffff; --border:#e6eef6;
+      --radius:18px; --container:900px; --shadow:0 18px 60px rgba(16,165,255,.18);
+      --good:#10b981; --warn:#f59e0b; --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; color:var(--ink);
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:linear-gradient(180deg,var(--bg-2),var(--bg-1));
+      min-height:100dvh; display:grid; place-items:start center;
+    }
+    header{position:sticky;top:0;z-index:5;width:100%;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(16,165,255,.15)}
+    .nav{max-width:var(--container);margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--ink);text-decoration:none}
+    .brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 6px 18px rgba(16,165,255,.3);object-fit:cover}
+    main{width:100%}
+    .wrap{max-width:var(--container);margin:22px auto;padding:0 18px;display:grid;gap:16px}
+    .hero{display:grid;gap:10px}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+    h1{margin:0;font-size:clamp(24px,3.5vw,36px);line-height:1.07}
+    .muted{color:var(--muted)}
+    .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(16,165,255,.10)}
+    .row{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+      background:var(--primary);color:#fff;border:1px solid transparent;
+      border-radius:14px;padding:12px 16px;font-weight:800;box-shadow:var(--shadow);
+      text-decoration:none
+    }
+    .btn.ghost{background:#fff;color:var(--primary);border:1px solid #cfeeff;box-shadow:0 8px 24px rgba(16,165,255,.10)}
+    .btn.warn{background:#f59e0b}
+    .btn.success{background:#10b981}
+    .btn.bad{background:#ef4444}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .k{display:grid;gap:8px}
+    .small{font-size:13px}
+    code{background:#0b1226;color:#e9f2ff;padding:3px 6px;border-radius:8px}
+    .note{border-left:3px solid #10a5ff;padding:10px 12px;background:#f4faff;border-radius:10px}
+    .center{display:grid;place-items:center}
+    .qr{width:220px;height:220px;border-radius:12px;border:1px solid var(--border);overflow:hidden;background:#fff}
+    footer{padding:24px 0;color:var(--muted)}
+    .ok{color:var(--good)} .warnTxt{color:var(--warn)} .badTxt{color:var(--bad)}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .log{max-height:240px;overflow:auto;border:1px dashed #cfeeff;border-radius:12px;padding:10px;background:#f8fcff}
+    .inline-field{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .inline-field input{padding:10px 12px;border:1px solid var(--border);border-radius:12px;min-width:220px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#f7fbff;font-weight:800}
+    .hr{height:1px;background:var(--border);margin:10px 0}
+    .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/" aria-label="SezaCash">
+        <img src="/logo1-2.png" alt="SezaCash logo">
+        <span>SezaCash</span>
+      </a>
+      <div class="right">
+        <span class="pill small"><span id="envTag">API</span></span>
+        <span class="pill small">Token: <span id="tokenShort">—</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <div class="eyebrow">BIND TOKEN • QR • ANTI-FRAUDE</div>
+        <h1>Lier un appareil (Web/POS) à un revendeur</h1>
+        <p class="muted">
+          Flux: <strong>Admin génère</strong> → POS scanne/ouvre → POS <strong>confirme</strong> → backend enregistre <code>device_id</code>.
+          <br><span class="small muted">Closed test: l’app Flutter doit envoyer <code>integrityToken</code> à l’API. Le navigateur web ne peut pas générer Play Integrity.</span>
+        </p>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section class="card">
+        <strong>Admin (générer token / QR / statut / dissocier)</strong>
+        <div class="hr"></div>
+
+        <div class="row" style="align-items:flex-end">
+          <div class="inline-field">
+            <label class="small muted">Reseller ID</label>
+            <input id="resellerId" placeholder="agent-demo" />
+          </div>
+
+          <div class="inline-field">
+            <label class="small muted">Admin Key</label>
+            <input id="adminKey" placeholder="SezaAdmin123!" />
+          </div>
+
+          <button id="btnGen" class="btn" type="button">🔐 Générer token</button>
+          <button id="btnQR" class="btn ghost" type="button">🧾 Générer QR (API)</button>
+          <button id="btnStatus" class="btn ghost" type="button">🔎 Statut</button>
+          <button id="btnUnbind" class="btn bad" type="button">⛔ Dissocier</button>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div class="inline-field" style="flex:1;min-width:280px">
+            <label class="small muted">Integrity Token (Flutter seulement)</label>
+            <input id="integrityToken" placeholder="(colle ici le Play Integrity token depuis l’app Flutter)" />
+          </div>
+          <div class="inline-field">
+            <label class="small muted">Device Model</label>
+            <input id="deviceModel" placeholder="ex: Samsung A14" />
+          </div>
+        </div>
+
+        <p id="adminStatus" class="muted small" style="margin-top:10px">
+          Astuce : pour Closed Test, <strong>utilise Flutter</strong> pour confirmer (avec Integrity). Le bouton web sert surtout pour tests internes.
+        </p>
+      </section>
+
+      <!-- Primary actions -->
+      <section class="card">
+        <div class="row">
+          <a id="openApp" class="btn" href="#">🚀 Ouvrir le lien</a>
+          <button id="copyLink" class="btn ghost" type="button">📋 Copier le lien</button>
+          <a id="whatsApp" class="btn success" target="_blank" rel="noopener">🟢 Envoyer au POS (WhatsApp)</a>
+          <button id="btnConfirm" class="btn success" type="button">✅ Confirmer bind</button>
+        </div>
+        <p id="status" class="muted small" style="margin-top:10px">Aucun token pour le moment.</p>
+      </section>
+
+      <!-- QR + Link preview -->
+      <section class="grid">
+        <div class="card k">
+          <strong>Lien (avec token)</strong>
+
+          <div class="small muted">Web:</div>
+          <code id="deepWeb" class="mono">—</code>
+
+          <div class="small muted">Token:</div>
+          <code id="tokenPreview" class="mono">—</code>
+
+          <div class="note small">
+            Sur le POS: ouvrez le lien, puis cliquez <strong>Confirmer bind</strong> (appelle <code>/api/bind/confirm</code>).
+            <br><strong>Closed Test:</strong> confirme via Flutter avec <code>integrityToken</code>.
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="small muted">Device ID (web)</div>
+          <code id="deviceIdView" class="mono">—</code>
+
+          <div class="small muted">Reseller ID (cible)</div>
+          <code id="resellerIdView" class="mono">—</code>
+        </div>
+
+        <div class="card center">
+          <div class="k" style="place-items:center">
+            <strong>QR pour le POS</strong>
+            <img id="qrImg" class="qr" alt="QR code vers le lien de bind" src="" />
+            <div class="small muted">Scannez avec le navigateur du POS (ou ton app) puis confirme.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logs -->
+      <section class="card">
+        <strong>Logs</strong>
+        <div class="log mono small" id="log" aria-live="polite"></div>
+      </section>
+
+      <footer class="center">
+        © <span id="year"></span> SezaCash • Bind (connecté au backend)
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // ========= CONFIG =========
+    // If this page is served by the SAME backend (express.static), keep API_BASE empty.
+    // If frontend is on different domain, set to "https://api.seza.cash"
+    const API_BASE = ""; // "" or "https://api.seza.cash"
+
+    // This page URL
+    const BIND_PAGE_URL = location.origin + location.pathname;
+
+    // Optional QR service (image)
+    const QR_SERVICE = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=";
+
+    // ========= HELPERS =========
+    const $ = (id)=>document.getElementById(id);
+
+    function log(line, cls){
+      const el = $("log");
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${line}`;
+      el.appendChild(div);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function qs(name){
+      return new URLSearchParams(location.search).get(name);
+    }
+
+    function getDeviceId(){
+      let id = localStorage.getItem("seza_device_id");
+      if (!id) {
+        id = "web-" + (crypto.randomUUID ? crypto.randomUUID() : (Date.now()+"-"+Math.random().toString(16).slice(2)));
+        localStorage.setItem("seza_device_id", id);
+      }
+      return id;
+    }
+
+    function currentToken(){
+      return qs("t") || qs("token") || localStorage.getItem("seza_last_bind_token") || "";
+    }
+
+    function currentResellerId(){
+      return qs("resellerId") || localStorage.getItem("seza_last_bind_reseller") || $("resellerId").value.trim();
+    }
+
+    function buildBindLink(token, resellerId){
+      const u = new URL(BIND_PAGE_URL);
+      u.searchParams.set("t", token);
+      if (resellerId) u.searchParams.set("resellerId", resellerId);
+      return u.toString();
+    }
+
+    function setQR(url){
+      $("qrImg").src = QR_SERVICE + encodeURIComponent(url);
+    }
+
+    function setWhatsApp(url){
+      const msg = `SezaCash — Bind POS:\n${url}\n(valable quelques minutes, usage unique)`;
+      $("whatsApp").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+
+    async function apiFetch(path, opts={}){
+      const url = API_BASE + path;
+      const r = await fetch(url, opts);
+      let data = {};
+      try { data = await r.json(); } catch {}
+      if (!r.ok) {
+        const err = data.error || data.message || (`HTTP ${r.status}`);
+        throw new Error(err);
+      }
+      return data;
+    }
+
+    function setTokenUI(token){
+      $("tokenShort").textContent = token ? (token.slice(0,6) + "…") : "—";
+    }
+
+    function renderLinks(token, resellerId){
+      if (!token) {
+        $("deepWeb").textContent = "—";
+        $("tokenPreview").textContent = "—";
+        $("status").textContent = "Aucun token pour le moment.";
+        setTokenUI("");
+        return;
+      }
+      const link = buildBindLink(token, resellerId);
+      $("deepWeb").textContent = link;
+      $("tokenPreview").textContent = token;
+      $("openApp").href = link;
+      setQR(link);
+      setWhatsApp(link);
+      $("status").textContent = "Lien prêt ✅ Ouvre sur le POS puis confirme.";
+      setTokenUI(token);
+    }
+
+    // ========= ADMIN ACTIONS =========
+
+    // 1) Classic: POST /api/admin/bind-token
+    async function adminGenerateToken(){
+      const resellerId = $("resellerId").value.trim();
+      const adminKey = $("adminKey").value.trim();
+      if (!resellerId) return alert("Reseller ID requis");
+      if (!adminKey) return alert("Admin key requis");
+
+      log(`Admin: génération token pour ${resellerId}…`);
+
+      const data = await apiFetch("/api/admin/bind-token", {
+        method: "POST",
+        headers: { "Content-Type":"application/json", "x-admin-key": adminKey },
+        body: JSON.stringify({ resellerId })
+      });
+
+      const token = data.token;
+      localStorage.setItem("seza_last_bind_token", token);
+      localStorage.setItem("seza_last_bind_reseller", resellerId);
+
+      $("adminStatus").textContent = `Token généré ✅ (expire: ${data.expiresInSec || 600}s)`;
+      renderLinks(token, resellerId);
+      log("Token reçu: " + token, "ok");
+    }
+
+    // 2) Recommended: GET /api/admin/bind-qr => returns bindUrl + token
+    async function adminGenerateQR(){
+      const resellerId = $("resellerId").value.trim();
+      const adminKey = $("adminKey").value.trim();
+      if (!resellerId) return alert("Reseller ID requis");
+      if (!adminKey) return alert("Admin key requis");
+
+      log(`Admin: génération QR (API) pour ${resellerId}…`);
+
+      const data = await apiFetch("/api/admin/bind-qr?resellerId=" + encodeURIComponent(resellerId), {
+        headers: { "x-admin-key": adminKey }
+      });
+
+      const token = data.token;
+      const bindUrl = data.bindUrl;
+
+      localStorage.setItem("seza_last_bind_token", token);
+      localStorage.setItem("seza_last_bind_reseller", resellerId);
+
+      $("adminStatus").textContent = `QR généré ✅ (expire: ${data.expiresInSec || 600}s)`;
+      $("deepWeb").textContent = bindUrl || "—";
+      $("tokenPreview").textContent = token || "—";
+      $("openApp").href = bindUrl || "#";
+      setQR(bindUrl || buildBindLink(token, resellerId));
+      setWhatsApp(bindUrl || buildBindLink(token, resellerId));
+      $("status").textContent = "QR prêt ✅ Scanne sur POS puis confirme.";
+      setTokenUI(token);
+
+      log("Bind URL: " + bindUrl, "ok");
+    }
+
+    async function adminCheckStatus(){
+      const resellerId = $("resellerId").value.trim();
+      const adminKey = $("adminKey").value.trim();
+      if (!resellerId) return alert("Reseller ID requis");
+      if (!adminKey) return alert("Admin key requis");
+
+      log(`Admin: statut binding pour ${resellerId}…`);
+
+      const data = await apiFetch("/api/admin/binding?resellerId=" + encodeURIComponent(resellerId), {
+        headers: { "x-admin-key": adminKey }
+      });
+
+      const b = data.binding;
+      $("adminStatus").textContent = b.is_bound
+        ? `BOUND ✅ device=${b.device_id} last_ip=${b.last_ip || "—"}`
+        : `UNBOUND — ${b.message || ""}`;
+
+      log(`Statut: ${b.status} / device=${b.device_id || "—"}`);
+    }
+
+    async function adminUnbind(){
+      const resellerId = $("resellerId").value.trim();
+      const adminKey = $("adminKey").value.trim();
+      if (!resellerId) return alert("Reseller ID requis");
+      if (!adminKey) return alert("Admin key requis");
+      if (!confirm("Dissocier l’appareil de ce revendeur ?")) return;
+
+      log(`Admin: unbind ${resellerId}…`);
+
+      await apiFetch("/api/admin/binding?resellerId=" + encodeURIComponent(resellerId), {
+        method: "DELETE",
+        headers: { "x-admin-key": adminKey }
+      });
+
+      $("adminStatus").textContent = "Dissocié ✅";
+      log("Unbind OK");
+    }
+
+    // ========= DEVICE CONFIRM =========
+    async function deviceConfirmBind(){
+      const token = currentToken();
+      const resellerId = currentResellerId();
+      const deviceId = getDeviceId();
+
+      if (!token) return alert("Token manquant. Ouvre la page avec ?t=XXXX (ou génère depuis admin).");
+
+      // Closed test: take integrity token from input if you pasted it
+      const integrityToken = ($("integrityToken").value || "").trim();
+      const deviceModel = ($("deviceModel").value || "").trim();
+
+      log(`CONFIRM… token=${token.slice(0,6)}… deviceId=${deviceId}`);
+
+      const body = { token, deviceId };
+      if (integrityToken) body.integrityToken = integrityToken;
+      if (deviceModel) body.deviceModel = deviceModel;
+      body.meta = { ua: navigator.userAgent, resellerIdHint: resellerId || null };
+
+      const out = await apiFetch("/api/bind/confirm", {
+        method: "POST",
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify(body)
+      });
+
+      $("status").innerHTML = `<span class="ok">BOUND ✅</span> reseller=<b>${out.resellerId}</b> device=<b>${out.deviceId}</b>`;
+      log("Bind confirm OK -> reseller=" + out.resellerId + " device=" + out.deviceId, "ok");
+    }
+
+    // ========= INIT =========
+    (function init(){
+      $("year").textContent = new Date().getFullYear();
+      $("envTag").textContent = API_BASE ? ("API: " + API_BASE) : "API: SAME ORIGIN";
+
+      const did = getDeviceId();
+      $("deviceIdView").textContent = did;
+
+      // preload resellerId from query/localStorage
+      const rid = currentResellerId();
+      if (rid) $("resellerId").value = rid;
+      $("resellerIdView").textContent = rid || "—";
+
+      // preload token from query/localStorage
+      const token = currentToken();
+      if (token) {
+        $("status").textContent = "Token détecté. Clique Confirmer bind sur le POS.";
+        renderLinks(token, rid);
+      } else {
+        renderLinks("", rid);
+      }
+
+      $("btnGen").addEventListener("click", ()=> adminGenerateToken().catch(e=>{
+        $("adminStatus").textContent = "Erreur: " + e.message;
+        log("Erreur gen token: " + e.message, "badTxt");
+      }));
+
+      $("btnQR").addEventListener("click", ()=> adminGenerateQR().catch(e=>{
+        $("adminStatus").textContent = "Erreur: " + e.message;
+        log("Erreur gen QR: " + e.message, "badTxt");
+      }));
+
+      $("btnStatus").addEventListener("click", ()=> adminCheckStatus().catch(e=>{
+        $("adminStatus").textContent = "Erreur: " + e.message;
+        log("Erreur statut: " + e.message, "badTxt");
+      }));
+
+      $("btnUnbind").addEventListener("click", ()=> adminUnbind().catch(e=>{
+        $("adminStatus").textContent = "Erreur: " + e.message;
+        log("Erreur unbind: " + e.message, "badTxt");
+      }));
+
+      $("copyLink").addEventListener("click", ()=>{
+        const link = $("deepWeb").textContent;
+        if (!link || link === "—") return;
+        navigator.clipboard?.writeText(link);
+        $("status").textContent = "Lien copié ✅";
+        log("Lien copié");
+      });
+
+      $("btnConfirm").addEventListener("click", ()=> deviceConfirmBind().catch(e=>{
+        $("status").innerHTML = `<span class="badTxt">Erreur bind:</span> ${e.message}`;
+        log("Erreur confirm: " + e.message, "badTxt");
+      }));
+    })();
+  </script>
+</body>
+</html>

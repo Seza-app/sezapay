@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>SezaCash Notification</title>
+  <style>
+    :root{
+      --bg:#f7f3ee;
+      --card:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#e7ddd0;
+      --ok:#166534;
+      --okBg:#dcfce7;
+      --warn:#b45309;
+      --warnBg:#fef3c7;
+      --bad:#991b1b;
+      --badBg:#fee2e2;
+      --red:#d8182b;
+      --red2:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(900px 500px at 15% -20%, rgba(216,24,43,.18), transparent 60%),
+                  radial-gradient(900px 500px at 120% 120%, rgba(239,68,68,.16), transparent 55%),
+                  var(--bg);
+      color:var(--ink);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(640px,100%);
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      background:var(--card);
+      box-shadow:0 25px 45px rgba(17,24,39,.10);
+    }
+    .head{
+      padding:18px 18px 14px;
+      background: linear-gradient(135deg, var(--red), var(--red2));
+      color:#fff;
+    }
+    .brand{
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      opacity:.88;
+      font-weight:800;
+    }
+    .title{
+      margin-top:6px;
+      font-size:24px;
+      line-height:1.1;
+      font-weight:900;
+    }
+    .sub{
+      margin-top:5px;
+      font-size:13px;
+      opacity:.95;
+    }
+    .body{
+      padding:16px 18px 18px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding:7px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.02em;
+      border:1px solid transparent;
+    }
+    .badge.ok{ color:var(--ok); background:var(--okBg); border-color:#bbf7d0; }
+    .badge.warn{ color:var(--warn); background:var(--warnBg); border-color:#fde68a; }
+    .badge.bad{ color:var(--bad); background:var(--badBg); border-color:#fecaca; }
+    .msg{
+      margin-top:12px;
+      font-size:15px;
+      font-weight:700;
+      line-height:1.4;
+    }
+    .meta{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    .row{
+      display:flex;
+      gap:12px;
+      border-bottom:1px solid var(--line);
+      padding:10px 12px;
+      align-items:flex-start;
+      font-size:13px;
+    }
+    .row:last-child{ border-bottom:none; }
+    .k{
+      width:130px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      font-size:11px;
+      flex:0 0 130px;
+    }
+    .v{
+      color:#111827;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break:break-word;
+      font-size:12px;
+      line-height:1.35;
+    }
+    .actions{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    button,a.btn{
+      border:none;
+      border-radius:12px;
+      padding:10px 13px;
+      font-weight:800;
+      cursor:pointer;
+      text-decoration:none;
+      font-size:13px;
+    }
+    .primary{
+      color:#fff;
+      background:linear-gradient(135deg, var(--red), var(--red2));
+    }
+    .ghost{
+      background:#fff;
+      border:1px solid var(--line);
+      color:#374151;
+    }
+    .tiny{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .loading{
+      display:none;
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+    }
+    .loading.show{ display:block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="brand">SezaCash Notification</div>
+      <div class="title" id="title">MonCash Update</div>
+      <div class="sub">Transaction status from MonCash gateway</div>
+    </div>
+    <div class="body">
+      <span id="badge" class="badge warn">PENDING</span>
+      <div id="message" class="msg">Checking your transaction status…</div>
+      <div id="loading" class="loading">Refreshing MonCash status…</div>
+
+      <div class="meta">
+        <div class="row"><div class="k">Module</div><div class="v" id="mModule">moncash</div></div>
+        <div class="row"><div class="k">Event</div><div class="v" id="mEvent">return</div></div>
+        <div class="row"><div class="k">Reference</div><div class="v" id="mRef">—</div></div>
+        <div class="row"><div class="k">Reseller</div><div class="v" id="mReseller">—</div></div>
+        <div class="row"><div class="k">Gateway State</div><div class="v" id="mState">—</div></div>
+        <div class="row"><div class="k">Amount HTG</div><div class="v" id="mAmount">—</div></div>
+        <div class="row"><div class="k">Credited HTG</div><div class="v" id="mCredit">—</div></div>
+        <div class="row"><div class="k">Details</div><div class="v" id="mDetails">—</div></div>
+      </div>
+
+      <div class="actions">
+        <button id="btnRefresh" class="ghost" type="button">Refresh Status</button>
+        <a id="btnReturn" class="btn primary" href="seza://services">Return To Services</a>
+        <button id="btnClose" class="ghost" type="button">Close</button>
+      </div>
+
+      <div class="tiny">
+        If this page stays open after payment, tap <strong>Refresh Status</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const qs = new URLSearchParams(location.search);
+      const moduleName = (qs.get("module") || "moncash").trim().toLowerCase();
+      const eventName = (qs.get("event") || "return").trim().toLowerCase();
+      const ref = (qs.get("ref") || qs.get("reference") || "").trim();
+      const resellerId = (qs.get("resellerId") || "").trim();
+      const verifyError = (qs.get("verifyError") || "").trim();
+      const initialRawStatus = (qs.get("status") || "").trim();
+
+      const el = (id) => document.getElementById(id);
+      const badge = el("badge");
+      const message = el("message");
+      const loading = el("loading");
+      const mModule = el("mModule");
+      const mEvent = el("mEvent");
+      const mRef = el("mRef");
+      const mReseller = el("mReseller");
+      const mState = el("mState");
+      const mAmount = el("mAmount");
+      const mCredit = el("mCredit");
+      const mDetails = el("mDetails");
+
+      mModule.textContent = moduleName || "moncash";
+      mEvent.textContent = eventName || "return";
+      mRef.textContent = ref || "—";
+      mReseller.textContent = resellerId || "—";
+
+      function normalizeStatus(s) {
+        const x = String(s || "").trim().toUpperCase();
+        if (!x) return "PENDING";
+        if (["SUCCESS", "PAID", "CONFIRMED", "OK"].includes(x)) return "SUCCESS";
+        if (["FAILED", "REJECTED", "ERROR"].includes(x)) return "FAILED";
+        if (["CANCELLED", "CANCELED"].includes(x)) return "CANCELLED";
+        if (["PENDING", "PROCESSING"].includes(x)) return "PENDING";
+        return x;
+      }
+
+      function setVisualStatus(raw, detailsMsg) {
+        const s = normalizeStatus(raw);
+        badge.className = "badge";
+        if (s === "SUCCESS") {
+          badge.classList.add("ok");
+          badge.textContent = "SUCCESS";
+          message.textContent = "MonCash payment confirmed. Wallet credited.";
+        } else if (s === "FAILED") {
+          badge.classList.add("bad");
+          badge.textContent = "FAILED";
+          message.textContent = "MonCash payment failed or rejected.";
+        } else if (s === "CANCELLED") {
+          badge.classList.add("bad");
+          badge.textContent = "CANCELLED";
+          message.textContent = "MonCash payment was cancelled.";
+        } else {
+          badge.classList.add("warn");
+          badge.textContent = "PENDING";
+          message.textContent = "MonCash payment is still pending verification.";
+        }
+        if (detailsMsg) mDetails.textContent = detailsMsg;
+      }
+
+      setVisualStatus(initialRawStatus || "PENDING");
+      if (verifyError) mDetails.textContent = "verifyError: " + verifyError;
+
+      async function refreshStatus() {
+        if (!ref || !resellerId) {
+          mDetails.textContent = "Missing ref/resellerId in URL.";
+          return;
+        }
+        loading.classList.add("show");
+        try {
+          const url = `/api/pos/moncash/status/${encodeURIComponent(ref)}?resellerId=${encodeURIComponent(resellerId)}&verify=1`;
+          const resp = await fetch(url, { method: "GET", headers: { "Accept": "application/json" } });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || data.ok !== true) {
+            const err = data.error || ("HTTP " + resp.status);
+            setVisualStatus("FAILED", "Status API error: " + err);
+            mState.textContent = "ERROR";
+            return;
+          }
+
+          const recharge = data.recharge || {};
+          const st = String(recharge.status || data.verifyState || "PENDING");
+          const amount = Number(recharge.amount_htg || 0);
+          const credit = Number(recharge.net_credit_htg || recharge.amount_htg || 0);
+          const verifyState = data.verifyState || "—";
+          const auto = data.auto ? JSON.stringify(data.auto) : "—";
+          const err = data.verifyError ? (" • verifyError=" + data.verifyError) : "";
+
+          mState.textContent = String(verifyState);
+          mAmount.textContent = Number.isFinite(amount) && amount > 0 ? amount.toFixed(2) + " HTG" : "—";
+          mCredit.textContent = Number.isFinite(credit) && credit > 0 ? credit.toFixed(2) + " HTG" : "—";
+          setVisualStatus(st, "auto=" + auto + err);
+        } catch (e) {
+          setVisualStatus("FAILED", "Network error while refreshing status.");
+          mState.textContent = "ERROR";
+        } finally {
+          loading.classList.remove("show");
+        }
+      }
+
+      el("btnRefresh").addEventListener("click", refreshStatus);
+      el("btnClose").addEventListener("click", function () {
+        window.close();
+      });
+      el("btnReturn").addEventListener("click", function () {
+        setTimeout(function () {
+          location.href = "https://sezacash.com";
+        }, 450);
+      });
+
+      if (moduleName === "moncash" && ref && resellerId) {
+        refreshStatus();
+      }
+    })();
+  </script>
+</body>
+</html>
