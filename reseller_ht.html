@@ -462,6 +462,7 @@
     /* ✅ Stripe quick chips */
     .chip-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
   </style>
+  <link rel="stylesheet" href="/xseza-ai.css" />
 </head>
 <body>
 
@@ -550,10 +551,7 @@
         <div class="section-title">Envoyer une recharge</div>
 
         <form id="topup-form">
-          <div class="field">
-            <label>Nom</label>
-            <input id="agent-name" type="text" class="readonly" readonly />
-          </div>
+          <input id="agent-name" type="hidden" />
 
           <div class="field">
             <label>Compte</label>
@@ -623,28 +621,6 @@
           <input id="moncash-phone" type="tel" inputmode="numeric" placeholder="Ex: 509XXXXXXXX" />
         </div>
         <button class="btn-moncash" id="moncash-btn" type="button">Recharger Avec MonCash</button>
-
-        <div class="section-title" style="margin-top:14px;">Connecter Compte MonCash Merchant</div>
-        <div class="field">
-          <label for="mc-self-client-id">Client ID</label>
-          <input id="mc-self-client-id" type="text" placeholder="Votre client_id MonCash" />
-        </div>
-        <div class="field">
-          <label for="mc-self-client-secret">Client Secret</label>
-          <input id="mc-self-client-secret" type="password" placeholder="Votre client_secret MonCash" />
-        </div>
-        <div class="field">
-          <label for="mc-self-scope">Scope</label>
-          <input id="mc-self-scope" type="text" value="read,write" placeholder="read,write" />
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-          <button class="chip" id="mc-self-refresh" type="button">Vérifier</button>
-          <button class="chip moncash" id="mc-self-connect" type="button">Connecter</button>
-          <button class="chip" id="mc-self-disable" type="button">Désactiver</button>
-        </div>
-        <div id="mc-self-status" class="network-label" style="margin-top:6px;">
-          Compte merchant: non connecté.
-        </div>
 
         <div class="section-title" style="margin-top:14px;">Transactions Récentes</div>
         <div class="mini-list" id="history"></div>
@@ -751,6 +727,25 @@
     let currentOperatorId = null;
     let currentMinAmount = 10;
     let mcSelfAccount = null;
+
+    function stripMoncashMerchantBoxes() {
+      const merchantTitle = Array.from(document.querySelectorAll(".section-title")).find((el) =>
+        /connecter\s+compte\s+moncash\s+merchant/i.test(String(el.textContent || "").trim())
+      );
+      if (!merchantTitle) return;
+
+      let node = merchantTitle.nextElementSibling;
+      while (node) {
+        const next = node.nextElementSibling;
+        if (node.classList && node.classList.contains("section-title")) break;
+        node.remove();
+        node = next;
+      }
+      merchantTitle.remove();
+    }
+
+    // Force-remove merchant connection UI if an older cached markup is loaded.
+    stripMoncashMerchantBoxes();
 
 
     function unlockPortal() { gate.style.display = "none"; shell.style.display = "grid"; }
@@ -896,6 +891,7 @@
     }
 
     async function loadSelfMoncashAccountConfig({ silent = false } = {}) {
+      if (!mcSelfStatus && !mcSelfRefreshBtn && !mcSelfConnectBtn && !mcSelfDisableBtn) return;
       const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
       if (!resellerId) {
         resetSelfMoncashFields();
@@ -1080,6 +1076,7 @@
 
     // on load
     window.addEventListener("load", async () => {
+      stripMoncashMerchantBoxes();
       if (isLoggedIn()) {
         unlockPortal();
         const agent = localStorage.getItem(STORAGE_AGENT_NAME) || "Utilisateur";
@@ -1522,5 +1519,6 @@
       });
     }
   </script>
+  <script defer src="/xseza-ai.js"></script>
 </body>
 </html>

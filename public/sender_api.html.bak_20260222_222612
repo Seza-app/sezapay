@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SezaPay Sender Checkout</title>
+  <style>
+    :root {
+      --bg-1: #061225;
+      --bg-2: #0b1c36;
+      --card: #102646;
+      --line: #1f3d66;
+      --ink: #e8f1ff;
+      --muted: #9eb5d9;
+      --accent: #27b8ff;
+      --ok: #2ad38b;
+      --warn: #f4b740;
+      --bad: #ff6d6d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", "Manrope", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 520px at 10% -10%, #1d3f73 0%, transparent 50%),
+        radial-gradient(1000px 500px at 90% 0%, #133666 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 46px; }
+    .hero {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(160deg, #112a4f, #0d1f3a);
+      box-shadow: 0 20px 40px rgba(0,0,0,.22);
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: .2px; }
+    .sub { margin: 0; color: var(--muted); font-size: 15px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      padding: 14px;
+    }
+    .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .9px; }
+    .v { margin-top: 6px; font-weight: 700; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    input, select {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1b33;
+      color: var(--ink);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22acee, #2391f0);
+      color: #fff;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-secondary {
+      text-decoration: none;
+      display: inline-block;
+      border-radius: 10px;
+      border: 1px solid #3b5f8d;
+      color: #d8e9ff;
+      padding: 10px 14px;
+      font-weight: 800;
+      background: #0b1b33;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #3b5887;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .ok { color: var(--ok); border-color: rgba(42,211,139,.4); background: rgba(42,211,139,.1); }
+    .warn { color: var(--warn); border-color: rgba(244,183,64,.45); background: rgba(244,183,64,.1); }
+    .bad { color: var(--bad); border-color: rgba(255,109,109,.45); background: rgba(255,109,109,.12); }
+    pre {
+      margin: 10px 0 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1b33;
+      overflow: auto;
+      color: #d8e9ff;
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+    }
+    .check { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .check input { min-width: auto; width: 16px; height: 16px; flex: none; margin: 0; }
+    .foot { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>SezaPay Sender Checkout</h1>
+      <p class="sub">Start transfer here. After submit, sender is redirected to Zelle to complete payment.</p>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="k">Start Payment</div>
+      <div class="row">
+        <input id="depositCode" placeholder="Receiver Deposit Code (SEZA-XXXX-1234)" autocomplete="off" />
+        <input id="amountUsd" placeholder="Amount USD (ex: 125.00)" inputmode="decimal" autocomplete="off" />
+      </div>
+      <div class="row">
+        <input id="senderName" placeholder="Sender Name (optional)" autocomplete="off" />
+        <input id="senderPhone" placeholder="Sender Phone (optional)" autocomplete="off" />
+      </div>
+      <label class="check"><input id="autoRedirect" type="checkbox" checked /> Auto-redirect to Zelle after submit</label>
+      <div class="row">
+        <button id="startBtn">Continue to Zelle</button>
+        <a id="openZelleBtn" class="btn-secondary" href="#" style="display:none">Open Zelle</a>
+        <a id="checkStatusBtn" class="btn-secondary" href="#" style="display:none">Check Status</a>
+      </div>
+      <div id="startBadge" class="badge warn" style="display:none"></div>
+      <pre id="startJson">{"hint":"Submit form to create sender request and get redirect URL."}</pre>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="k">Sender API</div>
+      <pre>POST /api/sender/zelle/start
+GET  /api/sender/zelle/status?depositCode=SEZA-XXXX-1234
+GET  /api/sender/zelle/config
+GET  /api/sender/docs</pre>
+    </section>
+
+    <p class="foot">Note: Zelle has no public API. Redirect/deep-link behavior depends on sender device/bank app support.</p>
+  </main>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const depositCodeEl = byId("depositCode");
+    const amountUsdEl = byId("amountUsd");
+    const senderNameEl = byId("senderName");
+    const senderPhoneEl = byId("senderPhone");
+    const autoRedirectEl = byId("autoRedirect");
+    const startBtn = byId("startBtn");
+    const openZelleBtn = byId("openZelleBtn");
+    const checkStatusBtn = byId("checkStatusBtn");
+    const startBadge = byId("startBadge");
+    const startJson = byId("startJson");
+
+    function badgeClass(status) {
+      const s = String(status || "").toUpperCase();
+      if (s.includes("CONFIRMED") || s.includes("STARTED")) return "ok";
+      if (s.includes("PENDING") || s.includes("WAIT")) return "warn";
+      return "bad";
+    }
+
+    function showBadge(status, msg) {
+      startBadge.style.display = "inline-block";
+      startBadge.className = "badge " + badgeClass(status);
+      startBadge.textContent = `${status || "INFO"} - ${msg || ""}`.trim();
+    }
+
+    function isLikelyMobile() {
+      const ua = navigator.userAgent || "";
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    }
+
+    function tryRedirect(redirect) {
+      if (!redirect) return;
+      const appUrl = redirect.appUrl || "";
+      const webUrl = redirect.webUrl || redirect.fallbackUrl || "https://www.zellepay.com/";
+
+      if (appUrl && isLikelyMobile()) {
+        window.location.href = appUrl;
+        setTimeout(() => {
+          window.location.href = webUrl;
+        }, 1400);
+        return;
+      }
+      window.location.href = webUrl;
+    }
+
+    async function startPayment() {
+      const depositCode = (depositCodeEl.value || "").trim();
+      const amountUSD = Number((amountUsdEl.value || "").trim().replace(",", "."));
+      const senderName = (senderNameEl.value || "").trim();
+      const senderPhone = (senderPhoneEl.value || "").trim();
+      if (!depositCode) {
+        showBadge("ERROR", "Deposit code is required.");
+        return;
+      }
+      if (!(amountUSD > 0)) {
+        showBadge("ERROR", "Valid USD amount is required.");
+        return;
+      }
+
+      startBtn.disabled = true;
+      openZelleBtn.style.display = "none";
+      checkStatusBtn.style.display = "none";
+
+      try {
+        const payload = { depositCode, amountUSD };
+        if (senderName) payload.senderName = senderName;
+        if (senderPhone) payload.senderPhone = senderPhone;
+
+        const res = await fetch("/api/sender/zelle/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        startJson.textContent = JSON.stringify(data, null, 2);
+
+        if (!res.ok || !data || data.ok !== true) {
+          showBadge("ERROR", (data && data.error) ? data.error : "Unable to start payment.");
+          return;
+        }
+
+        showBadge("STARTED", data.message || "Sender request created.");
+
+        const redirectUrl = (data.redirect && (data.redirect.redirectUrl || data.redirect.webUrl || data.redirect.fallbackUrl)) || "";
+        if (redirectUrl) {
+          openZelleBtn.href = redirectUrl;
+          openZelleBtn.style.display = "inline-block";
+        }
+
+        checkStatusBtn.href = `/api/sender/zelle/status?depositCode=${encodeURIComponent(depositCode)}`;
+        checkStatusBtn.style.display = "inline-block";
+
+        if (autoRedirectEl.checked && data.redirect) {
+          tryRedirect(data.redirect);
+        }
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        startJson.textContent = JSON.stringify({ ok: false, error: msg }, null, 2);
+        showBadge("ERROR", msg);
+      } finally {
+        startBtn.disabled = false;
+      }
+    }
+
+    startBtn.addEventListener("click", startPayment);
+    [depositCodeEl, amountUsdEl, senderNameEl, senderPhoneEl].forEach((el) => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") startPayment();
+      });
+    });
+  </script>
+</body>
+</html>

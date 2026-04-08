@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SezaPay – Compte Personnel</title>
+  <meta name="description" content="Compte Personnel SezaPay pour recharges et portefeuille en HTG." />
+
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <style>
+    :root{
+      --primary:#10a5ff;
+      --primary-soft:#e3f3ff;
+      --bg:#050816;
+      --surface:#0f172a;
+      --border:#1e293b;
+      --ink:#e5f0ff;
+      --muted:#94a3b8;
+      --radius:16px;
+      --shadow:0 18px 45px rgba(15,23,42,0.8);
+
+      /* Orange SezaPay */
+      --brand-orange:#f97316;
+      --brand-orange-2:#fb923c;
+    }
+    html, body{ height:100%; overscroll-behavior:none; }
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; }
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top,#1d2b46,#020617 55%);
+      color:var(--ink);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      overflow-x:hidden;
+    }
+    .shell{
+      width:100%;
+      max-width:900px;
+      display:grid;
+      grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+      gap:20px;
+    }
+    @media(max-width:900px){ .shell{ grid-template-columns:1fr; } }
+    @media(max-width:600px){
+      body{ padding:16px; align-items:flex-start; }
+      .card{ padding:16px; }
+      header h1{ font-size:1.05rem; }
+      .balance-value{ font-size:1.4rem; }
+    }
+
+    .card{
+      background:linear-gradient(145deg,#020617,#0b1220);
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      padding:20px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card-inner{position:relative;z-index:1}
+
+    header h1{
+      font-size:1.25rem;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:4px;
+      font-weight:800;
+      letter-spacing:.2px;
+      flex-wrap:wrap;
+    }
+    header h1 span.logo-dot{
+      width:26px;
+      height:26px;
+      border-radius:999px;
+      background:conic-gradient(from 210deg,#38bdf8,#22c55e,#6366f1,#38bdf8);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 0 0 3px rgba(15,23,42,.8);
+      flex-shrink:0;
+    }
+    header h1 span.logo-dot::before{
+      content:"S";
+      font-size:.9rem;
+      font-weight:900;
+      color:#0b1120;
+    }
+
+    .brand-sezacash{
+      font-weight:950;
+      letter-spacing:.15px;
+      background:linear-gradient(135deg,var(--brand-orange),var(--brand-orange-2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow:0 10px 30px rgba(249,115,22,.18);
+      margin-right:2px;
+      white-space:nowrap;
+    }
+
+    header p{ color:var(--muted); font-size:.88rem; font-weight:500; }
+
+    .section-title{
+      font-size:.78rem;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:var(--muted);
+      margin:14px 0 8px;
+      font-weight:800;
+    }
+
+    form{display:grid;gap:10px}
+    .field{display:flex;flex-direction:column;gap:4px}
+    label{font-size:.82rem;color:var(--ink);font-weight:700}
+    input, select, textarea{
+      background:rgba(15,23,42,.9);
+      color:var(--ink);
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,.45);
+      padding:8px 10px;
+      font-size:16px;
+      outline:none;
+      width:100%;
+      font-weight:600;
+    }
+    input::placeholder{ color:rgba(148,163,184,.9); font-weight:400; }
+    input:focus, select:focus, textarea:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 1px rgba(16,165,255,.4);
+    }
+
+    .phone-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+    .phone-prefix{
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,.45);
+      background:rgba(15,23,42,.9);
+      font-size:16px;
+      color:var(--ink);
+      white-space:nowrap;
+      font-weight:800;
+      flex-shrink:0;
+    }
+    .phone-input{ flex:1; min-width:0; }
+    .phone-input input{ width:100%; }
+
+    .network-label{ font-size:.76rem; margin-top:2px; color:var(--muted); font-weight:700; }
+    .network-ok{color:#4ade80;}
+    .network-err{color:#fb923c;}
+
+    .amount-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+    .chip{
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.4);
+      font-size:.8rem;
+      padding:4px 10px;
+      cursor:pointer;
+      color:var(--muted);
+      background:rgba(15,23,42,.8);
+      font-weight:800;
+    }
+    .chip:hover{ border-color:var(--primary); color:var(--ink); background:rgba(15,23,42,1); }
+    .chip.moncash{
+      background:linear-gradient(135deg,#f97316,#fb923c);
+      color:#0b1120;
+      border-color:transparent;
+      box-shadow:0 6px 18px rgba(248,150,64,0.35);
+    }
+    .chip.moncash:hover{ filter:brightness(1.05); }
+
+    .btn-primary{
+      border-radius:999px;
+      border:none;
+      background:linear-gradient(135deg,#0ea5e9,#6366f1);
+      color:white;
+      font-weight:900;
+      padding:10px 16px;
+      font-size:.92rem;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      cursor:pointer;
+      margin-top:6px;
+      width:100%;
+      text-align:center;
+    }
+    .btn-primary:disabled{ opacity:.6; cursor:wait; }
+
+    .status{
+      margin-top:8px;
+      font-size:.8rem;
+      font-weight:800;
+      white-space:pre-line;
+    }
+    .status.ok{color:#4ade80;}
+    .status.err{color:#fb923c;}
+
+    .balance-title{
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--muted);
+      font-weight:900;
+    }
+    .balance-value{ font-size:1.7rem; margin:4px 0 2px; font-weight:900; }
+    .balance-sub{ font-size:.8rem; color:var(--muted); font-weight:600; }
+
+    .profit-badges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .profit-badge{
+      font-size:.75rem;
+      padding:4px 10px;
+      border-radius:999px;
+      background:rgba(16,165,255,0.12);
+      border:1px solid rgba(56,189,248,0.5);
+      color:#e0f2fe;
+      font-weight:800;
+      white-space:nowrap;
+      cursor:default;
+      user-select:none;
+    }
+    .profit-badge.btnish{ cursor:pointer; }
+
+    .mini-list{
+      margin-top:10px;
+      border-top:1px dashed rgba(148,163,184,.4);
+      padding-top:8px;
+      max-height:220px;
+      overflow:auto;
+      font-size:.8rem;
+    }
+    .mini-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:6px 0;
+      gap:10px;
+    }
+    .mini-item .line1{ font-weight:900; }
+    .mini-item span.small{font-size:.75rem;color:var(--muted);font-weight:600;}
+    .mini-item span.ok{color:#4ade80;font-weight:900;}
+    .mini-item span.fail{color:#fb923c;font-weight:900;}
+    .mini-item.highlight{
+      font-weight:900;
+      border-radius:10px;
+      background:rgba(37,99,235,0.15);
+      padding:8px 10px;
+      margin-top:6px;
+    }
+
+    /* Login overlay */
+    .gate-overlay{
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at top,#1d2b46,#020617 55%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+      padding:24px;
+    }
+    .gate-card{
+      background:
+        radial-gradient(140px 140px at 20% 0%, rgba(249,115,22,.18), transparent 60%),
+        radial-gradient(220px 180px at 100% 20%, rgba(14,165,233,.18), transparent 60%),
+        linear-gradient(145deg,#020617,#0b1220);
+      border-radius:20px;
+      border:1px solid rgba(148,163,184,.25);
+      box-shadow:0 24px 60px rgba(2,6,23,.65);
+      max-width:480px;
+      width:100%;
+      padding:34px 26px 28px;
+      position:relative;
+      overflow:hidden;
+      min-height:520px;
+    }
+    .gate-card::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:
+        radial-gradient(200px 120px at 20% 20%, rgba(249,115,22,.22), transparent 60%),
+        radial-gradient(220px 160px at 80% 30%, rgba(14,165,233,.18), transparent 60%);
+      filter:blur(18px);
+      opacity:.7;
+      animation:gateGlow 6s ease-in-out infinite;
+      z-index:0;
+    }
+    .gate-header{ display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; position:relative; z-index:1; }
+    .gate-logo{
+      width:54px;height:54px;border-radius:14px;
+      background:rgba(15,23,42,.6);
+      border:1px solid rgba(148,163,184,.25);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 12px 34px rgba(2,6,23,.55);
+      flex-shrink:0;
+      overflow:hidden;
+    }
+    .gate-logo img{
+      width:100%;height:100%;object-fit:contain;display:block;
+      padding:6px;
+    }
+    @media(max-width:600px){
+      .gate-logo{ width:48px; height:48px; border-radius:12px; }
+    }
+    .gate-brand{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:2px;
+      line-height:1.1;
+      margin-bottom:6px;
+    }
+    .gate-brand .brand-sezacash{ font-size:1.12rem; }
+    .gate-brand .gate-account{
+      font-size:1.05rem;
+      font-weight:950;
+      color:var(--ink);
+      letter-spacing:.2px;
+      white-space:nowrap;
+    }
+    .gate-title{ font-size:.72rem; color:var(--muted); font-weight:900; letter-spacing:.18em; text-transform:uppercase; }
+    .gate-tagline{
+      margin-top:6px;
+      font-size:.9rem;
+      font-weight:900;
+      color:#f97316;
+      letter-spacing:.2px;
+      animation:taglineIn .9s ease-out both, taglineFloat 4s ease-in-out 1s infinite;
+    }
+    .gate-sub{ font-size:.86rem; color:var(--muted); margin-top:6px; font-weight:600; }
+    .gate-field{ margin-bottom:4px; display:flex; flex-direction:column; gap:4px; position:relative; z-index:1; }
+    .pin-field{ gap:2px; }
+    .pin-field .show-pin{ margin-top:-2px; }
+    .pin-wrap{ position:relative; }
+    .pin-wrap input{ padding-right:110px; }
+    .pin-toggle{
+      position:absolute;
+      right:8px;
+      top:50%;
+      transform:translateY(-50%);
+      border:none;
+      background:rgba(15,23,42,.75);
+      color:var(--ink);
+      font-weight:800;
+      font-size:.75rem;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.35);
+      cursor:pointer;
+    }
+    .show-pin{
+      display:flex;align-items:center;gap:8px;
+      margin-top:0;font-size:.8rem;color:var(--ink);font-weight:800;
+      background:rgba(15,23,42,.6);border:1px dashed rgba(148,163,184,.35);
+      padding:6px 10px;border-radius:10px;width:max-content;
+    }
+    .show-pin input{ transform:scale(1.05); accent-color:#f97316; }
+    .gate-actions{ margin-top:4px; display:flex; flex-direction:column; gap:6px; position:relative; z-index:1; }
+    .gate-error{ font-size:.78rem; color:#fb923c; min-height:1em; font-weight:800; }
+    .gate-btn{
+      border-radius:999px;border:none;background:linear-gradient(135deg,#f97316,#fb923c);
+      color:#0b1120;font-weight:950;padding:10px 16px;font-size:.95rem;
+      display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:100%;
+      box-shadow:0 10px 22px rgba(248,150,64,.35);
+    }
+    .gate-btn:disabled{ opacity:.6; cursor:wait; }
+
+    .forgot-code{ margin-top:12px; text-align:center; font-size:.82rem; color:var(--muted); font-weight:700; position:relative; z-index:1; }
+    .wa-help{
+      display:inline-flex;align-items:center;gap:8px;margin-top:6px;
+      padding:8px 12px;border-radius:999px;background:#25D366;color:#020617;
+      font-weight:900;text-decoration:none;box-shadow:0 4px 16px rgba(37,211,102,.3);
+    }
+    .wa-help img{ width:20px; height:20px; }
+
+    @keyframes gateGlow{
+      0%,100%{ transform:translateY(-4px) scale(1); opacity:.6; }
+      50%{ transform:translateY(6px) scale(1.03); opacity:.85; }
+    }
+    @keyframes taglineIn{
+      from{ opacity:0; transform:translateY(6px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+    @keyframes taglineFloat{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-3px); }
+    }
+
+    .btn-logout{
+      background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:999px;
+      font-weight:900;cursor:pointer;font-size:.78rem;float:right;margin-bottom:8px;
+    }
+    .btn-logout:hover{ background:#dc2626; }
+
+    .btn-moncash{
+      margin-top:8px;border-radius:999px;border:none;width:100%;padding:9px 14px;
+      font-size:.9rem;font-weight:900;cursor:pointer;
+      background:linear-gradient(135deg,#f97316,#fb923c);
+      color:#0b1120;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      box-shadow:0 6px 18px rgba(248,150,64,0.35);
+    }
+    .btn-moncash:hover{ filter:brightness(1.05); }
+
+    .zelle-card{
+      margin-top:12px;
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.25);
+      background:rgba(15,23,42,.6);
+      padding:12px;
+    }
+    .zelle-row{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .zelle-qr{
+      width:180px;height:180px;border-radius:12px;border:1px solid rgba(148,163,184,.35);
+      background:#0b1120;
+    }
+    .zelle-meta{ font-size:.85rem; color:var(--ink); font-weight:700; }
+    .zelle-meta .muted{ color:var(--muted); font-weight:600; }
+    .btn-copy{
+      border-radius:999px;border:none;background:rgba(148,163,184,.2);color:var(--ink);
+      padding:6px 12px;font-size:.8rem;font-weight:800;cursor:pointer;
+    }
+
+    .readonly{ opacity:.9; background:rgba(15,23,42,0.6); }
+
+    .app-subtitle{
+      margin-top:2px;
+      font-size:.85rem;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .env-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      margin-top:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:.75rem;
+      font-weight:900;
+      border:1px solid rgba(148,163,184,.35);
+      background:rgba(15,23,42,.6);
+      color:var(--muted);
+      user-select:none;
+      width:max-content;
+    }
+    .env-dot{
+      width:10px;height:10px;border-radius:999px;
+      background:#fbbf24;
+      box-shadow:0 0 0 3px rgba(251,191,36,.15);
+    }
+    .env-dot.live{ background:#4ade80; box-shadow:0 0 0 3px rgba(74,222,128,.12); }
+    .env-dot.sandbox{ background:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.12); }
+
+    /* ✅ Stripe quick chips */
+    .chip-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="gate" class="gate-overlay">
+    <div class="gate-card">
+      <div class="gate-header">
+        <div class="gate-logo">
+          <img src="/assets/sezapay.png" alt="SezaPay" loading="eager" />
+        </div>
+
+        <div style="flex:1;">
+          <div class="gate-brand">
+            <span class="brand-sezacash">SezaPay</span>
+            <span class="gate-account">Compte Personnel</span>
+          </div>
+
+          <div class="gate-title">Accès sécurisé</div>
+          <div class="gate-tagline">Connexion POS sécurisée</div>
+
+          <div class="gate-sub">
+            Entrez votre <strong>code</strong> et votre <strong>PIN</strong> pour ouvrir votre <strong>Compte Personnel</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-field">
+        <label for="login-code">Code</label>
+        <input id="login-code" type="text" autocomplete="off" placeholder="Ex: SC-001" />
+      </div>
+
+      <div class="gate-field pin-field">
+        <label for="login-pin">PIN / Mot de passe</label>
+        <div class="pin-wrap">
+          <input id="login-pin" type="password" autocomplete="off" placeholder="PIN secret" />
+          <button type="button" id="login-show-pin" class="pin-toggle">Afficher</button>
+        </div>
+      </div>
+
+      <div class="gate-actions">
+        <button id="login-btn" class="gate-btn">Se connecter</button>
+        <div id="gate-error" class="gate-error"></div>
+      </div>
+
+      <div class="forgot-code">
+        <p>❓ Besoin d’aide&nbsp;?</p>
+        <a
+          href="https://wa.me/15558152265?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20pour%20mon%20acc%C3%A8s%20SezaPay."
+          target="_blank"
+          class="wa-help"
+        >
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" />
+          Contactez-nous sur WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN UI -->
+  <div class="shell" style="display:none">
+    <!-- LEFT -->
+    <div class="card">
+      <div class="card-inner">
+        <header>
+          <h1>
+            <span class="logo-dot"></span>
+            <span class="brand-sezacash">SezaPay</span>
+            <span id="appTitle">Compte Personnel</span>
+          </h1>
+
+          <div class="app-subtitle" id="appSubtitle">—</div>
+
+          <div class="env-badge" id="envBadge" title="Environnement MonCash côté serveur">
+            <span class="env-dot sandbox" id="envDot"></span>
+            <span id="envText">MonCash: …</span>
+          </div>
+
+          <p style="margin-top:10px;">Encaissez en HTG, envoyez des recharges instantanées, gardez votre commission.</p>
+        </header>
+
+        <div class="section-title">Accès rapide</div>
+        <div class="amount-row">
+          <button class="chip moncash" id="go-transfer" type="button">🔗 POS Transfert</button>
+        </div>
+
+        <div class="section-title">Envoyer une recharge</div>
+
+        <form id="topup-form">
+          <div class="field">
+            <label>Nom</label>
+            <input id="agent-name" type="text" class="readonly" readonly />
+          </div>
+
+          <div class="field">
+            <label>Compte</label>
+            <input type="text" value="Compte Personnel (HTG)" class="readonly" disabled />
+          </div>
+
+          <div class="field">
+            <label>Numéro client</label>
+            <div class="phone-row">
+              <span class="phone-prefix">+509</span>
+              <div class="phone-input">
+                <input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required />
+              </div>
+            </div>
+            <div id="network-label" class="network-label">Réseau: —</div>
+          </div>
+
+          <div class="field">
+            <label for="amount">Montant payé par le client (HTG)</label>
+            <input id="amount" type="number" min="10" step="10" required />
+            <div class="amount-row">
+              <button class="chip" data-amt="100" type="button">100 HTG</button>
+              <button class="chip" data-amt="150" type="button">150 HTG</button>
+              <button class="chip" data-amt="250" type="button">250 HTG</button>
+              <button class="chip" data-amt="500" type="button">500 HTG</button>
+            </div>
+
+            <div id="ding-warning" class="network-label" style="display:none;color:#facc15;margin-top:4px;">
+              ⚠️ Mode secours Ding actif&nbsp;: montant minimum recommandé <strong>150&nbsp;HTG</strong> (équivalent 1&nbsp;USD).
+            </div>
+          </div>
+
+        <button class="btn-primary" id="btn" type="submit">Envoyer la recharge</button>
+        </form>
+
+        <div id="status" class="status"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+      <div class="card-inner">
+        <button id="logout-btn" class="btn-logout">Déconnexion</button>
+
+        <div style="display:flex; gap:8px; margin:10px 0 6px;">
+          <div id="refresh-btn" class="profit-badge btnish" role="button" tabindex="0">🔄 Rafraîchir</div>
+          <div id="clear-cache-btn" class="profit-badge btnish" role="button" tabindex="0">🧹 Vider cache</div>
+        </div>
+
+        <div class="balance-title">Solde du Compte Personnel</div>
+        <div class="balance-value" id="bal">HTG 0.00</div>
+        <div class="balance-sub" id="bal-sub">Solde interne (HTG), mis à jour après chaque recharge.</div>
+        <div class="balance-sub" id="profit-sub">Commission cumulée: 0.00 HTG.</div>
+
+        <div class="profit-badges">
+          <div class="profit-badge" id="badge-today">+0.00 HTG / 24h</div>
+          <div class="profit-badge" id="badge-week">+0.00 HTG / 7 j</div>
+        </div>
+
+        <div class="section-title" style="margin-top:14px;">Recharger Avec MonCash</div>
+        <div class="field">
+          <label for="moncash-amount">Montant (HTG)</label>
+          <input id="moncash-amount" type="number" min="100" step="10" placeholder="Ex: 500" />
+        </div>
+        <div class="field">
+          <label for="moncash-phone">Téléphone MonCash (optionnel)</label>
+          <input id="moncash-phone" type="tel" inputmode="numeric" placeholder="Ex: 509XXXXXXXX" />
+        </div>
+        <button class="btn-moncash" id="moncash-btn" type="button">Recharger Avec MonCash</button>
+
+        <div class="section-title" style="margin-top:14px;">Transactions Récentes</div>
+        <div class="mini-list" id="history"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======================================================
+    // API ROOT (production uses https://api.seza.cash/api)
+    // ======================================================
+    const API_ROOT = window.location.origin.startsWith("file:")
+      ? "http://localhost:9090"
+      : (window.location.hostname.includes("localhost") || window.location.hostname.includes("127.0.0.1"))
+        ? window.location.origin
+        : "https://api.seza.cash";
+
+    const API_BASE = API_ROOT + "/api";
+
+    const MONCASH_MODE = "sandbox";
+
+    const STORAGE_RESELLER_ID = "SEZACASH_RESELLER_ID";
+    const STORAGE_AGENT_NAME  = "SEZACASH_AGENT_NAME";
+    const STORAGE_TOKEN       = "SEZACASH_TOKEN";
+
+    const STORAGE_LAST_DASH_JSON = "SEZACASH_LAST_DASH_JSON";
+    const STORAGE_LAST_DASH_TS   = "SEZACASH_LAST_DASH_TS";
+    const STORAGE_API_VERSION    = "SEZACASH_API_VERSION";
+
+    const MIN_DING_HTG = 150;
+    const GLOBAL_MIN_CLIENT_HTG = 100;
+
+    const DASH_REFRESH_MS = 25000;
+    const SOFT_CACHE_TTL_MS = 60000;
+
+    const USA_TZ = "America/New_York";
+    function formatUsDate(d){
+      try{
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: USA_TZ,
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit",
+          hour12: false
+        }).format(d);
+      }catch(e){ return d.toLocaleString(); }
+    }
+
+    function formatTxTimeUS(tx) {
+      const unixTs =
+        typeof tx.created_ts === "number"
+          ? tx.created_ts
+          : Number(tx.createdTs || 0);
+      if (!unixTs || !Number.isFinite(unixTs)) return "";
+      return formatUsDate(new Date(unixTs * 1000));
+    }
+
+    // DOM
+    const gate = document.getElementById("gate");
+    const gateError = document.getElementById("gate-error");
+    const loginBtn = document.getElementById("login-btn");
+    const loginCodeInput = document.getElementById("login-code");
+    const loginPinInput = document.getElementById("login-pin");
+    const loginShowPin = document.getElementById("login-show-pin");
+    const shell = document.querySelector(".shell");
+
+    const form = document.getElementById("topup-form");
+    const btn = document.getElementById("btn");
+    const statusBox = document.getElementById("status");
+    const bal = document.getElementById("bal");
+    const balSub = document.getElementById("bal-sub");
+    const profitSub = document.getElementById("profit-sub");
+    const badgeToday = document.getElementById("badge-today");
+    const badgeWeek = document.getElementById("badge-week");
+    const hist = document.getElementById("history");
+    const amountInput = document.getElementById("amount");
+    const phoneInput = document.getElementById("phone");
+    const networkLabel = document.getElementById("network-label");
+    const agentNameInput = document.getElementById("agent-name");
+    const dingWarning = document.getElementById("ding-warning");
+
+    const goTopupBtn = document.getElementById("go-topup");
+    const goTransferBtn = document.getElementById("go-transfer");
+
+    const moncashBtn = document.getElementById("moncash-btn");
+    const moncashAmountInput = document.getElementById("moncash-amount");
+    const moncashPhoneInput = document.getElementById("moncash-phone");
+    const mcSelfClientIdInput = document.getElementById("mc-self-client-id");
+    const mcSelfClientSecretInput = document.getElementById("mc-self-client-secret");
+    const mcSelfScopeInput = document.getElementById("mc-self-scope");
+    const mcSelfRefreshBtn = document.getElementById("mc-self-refresh");
+    const mcSelfConnectBtn = document.getElementById("mc-self-connect");
+    const mcSelfDisableBtn = document.getElementById("mc-self-disable");
+    const mcSelfStatus = document.getElementById("mc-self-status");
+
+    const appTitle = document.getElementById("appTitle");
+    const appSubtitle = document.getElementById("appSubtitle");
+
+    const refreshBtn = document.getElementById("refresh-btn");
+    const clearCacheBtn = document.getElementById("clear-cache-btn");
+
+    const envText = document.getElementById("envText");
+    const envDot  = document.getElementById("envDot");
+
+    let currentOperatorId = null;
+    let currentMinAmount = 10;
+    let mcSelfAccount = null;
+
+
+    function unlockPortal() { gate.style.display = "none"; shell.style.display = "grid"; }
+    function lockPortal()   { shell.style.display = "none"; gate.style.display = "flex"; }
+    function isLoggedIn()   { return !!localStorage.getItem(STORAGE_RESELLER_ID); }
+    function openPosPage(page){
+      const rid = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+      const url = `${page}?resellerId=${encodeURIComponent(rid)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    // ✅ FIXED: never throw on non-JSON responses (Stripe/MonCash/HTML, etc.)
+    async function parseJsonOrText(res) {
+      const ct = (res.headers && res.headers.get && (res.headers.get("content-type") || "")) ? (res.headers.get("content-type") || "").toLowerCase() : "";
+
+      // Empty response
+      if (res.status === 204) return {};
+
+      // JSON
+      if (ct.includes("application/json")) {
+        try { return await res.json(); }
+        catch { return {}; }
+      }
+
+      // Anything else (HTML/text)
+      try {
+        const txt = await res.text();
+        return { _raw: txt };
+      } catch {
+        return {};
+      }
+    }
+
+    function softClearCache() {
+      localStorage.removeItem(STORAGE_LAST_DASH_JSON);
+      localStorage.removeItem(STORAGE_LAST_DASH_TS);
+    }
+
+    // ✅ FIXED: apiFetch never crashes page on fetch/network/HTML
+    async function apiFetch(path, options = {}) {
+      const url = new URL(API_BASE + path);
+      url.searchParams.set("_ts", String(Date.now()));
+
+      const headers = Object.assign(
+        { "Cache-Control": "no-cache", "Pragma": "no-cache" },
+        options.headers || {}
+      );
+
+      const fetchOpts = Object.assign({}, options, { headers });
+
+      let r, data;
+      const timeoutMs = Number(options.timeoutMs || 12000);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try{
+        r = await fetch(url.toString(), Object.assign({}, fetchOpts, { signal: controller.signal }));
+        data = await parseJsonOrText(r);
+      }catch(e){
+        const msg = e && e.name === "AbortError" ? "Network timeout" : "Network error";
+        return { r: { ok:false, status:0 }, data: { error: msg } };
+      } finally {
+        clearTimeout(timeout);
+      }
+      return { r, data };
+    }
+
+    async function checkBackendVersionAndMaybeClear() {
+      try {
+        let version = null;
+
+        // Try /version
+        try {
+          const { r, data } = await apiFetch("/version", { method: "GET" });
+          if (r && r.ok && data && (data.version || data.ts)) version = String(data.version || data.ts || "");
+        } catch (_) {}
+
+        // Fallback /health
+        if (!version) {
+          try{
+            const { r, data } = await apiFetch("/health", { method: "GET" });
+            if (r && r.ok && data && (data.env || data.mode || data.base)) version = String(data.env || data.mode || data.base || "");
+          } catch (_) {}
+        }
+
+        if (!version) return;
+
+        const last = localStorage.getItem(STORAGE_API_VERSION) || "";
+        if (last && last !== version) {
+          softClearCache();
+          statusBox.className = "status ok";
+          statusBox.textContent = "🔄 Mise à jour détectée. Cache rafraîchi automatiquement.";
+        }
+        localStorage.setItem(STORAGE_API_VERSION, version);
+      } catch {}
+    }
+
+    // ✅ FIXED: robust /health badge (never crashes)
+    async function refreshMoncashEnvBadge() {
+      if (!envText || !envDot) return;
+
+      try{
+        const { r, data } = await apiFetch("/health", { method:"GET" });
+        if (!r || !r.ok || !data) throw new Error("health failed");
+
+        const env = String(data.moncashEnv || data.moncash_mode || data.moncash || "").toLowerCase();
+        const configured = !!data.moncashConfigured;
+
+        let label = "MonCash: inconnu";
+        if (!configured) label = "MonCash: non configuré";
+        else if (env === "live") label = "MonCash: LIVE";
+        else if (env === "sandbox") label = "MonCash: SANDBOX";
+        else label = "MonCash: " + (env || "…");
+
+        envText.textContent = label;
+
+        envDot.classList.remove("live","sandbox");
+        if (env === "live") envDot.classList.add("live");
+        else envDot.classList.add("sandbox");
+
+        const badge = document.getElementById("envBadge");
+        if (badge) badge.title = configured ? "MonCash configuré côté serveur" : "MonCash non configuré côté serveur";
+      }catch(e){
+        envText.textContent = "MonCash: hors ligne";
+        envDot.classList.remove("live","sandbox");
+        envDot.classList.add("sandbox");
+      }
+    }
+
+    function setSelfMoncashStatus(text, kind = "") {
+      if (!mcSelfStatus) return;
+      mcSelfStatus.textContent = text || "";
+      mcSelfStatus.classList.remove("network-ok", "network-err");
+      if (kind === "ok") mcSelfStatus.classList.add("network-ok");
+      else if (kind === "err") mcSelfStatus.classList.add("network-err");
+    }
+
+    function resetSelfMoncashFields() {
+      mcSelfAccount = null;
+      if (mcSelfClientIdInput) mcSelfClientIdInput.value = "";
+      if (mcSelfClientSecretInput) mcSelfClientSecretInput.value = "";
+      if (mcSelfScopeInput) mcSelfScopeInput.value = "read,write";
+      setSelfMoncashStatus("Compte merchant: non connecté.");
+    }
+
+    async function loadSelfMoncashAccountConfig({ silent = false } = {}) {
+      if (!mcSelfStatus && !mcSelfRefreshBtn && !mcSelfConnectBtn && !mcSelfDisableBtn) return;
+      const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+      if (!resellerId) {
+        resetSelfMoncashFields();
+        setSelfMoncashStatus("Compte merchant: connectez-vous pour vérifier.");
+        return;
+      }
+
+      try {
+        const { r, data } = await apiFetch(
+          "/reseller/moncash/account-config?resellerId=" + encodeURIComponent(resellerId),
+          { method: "GET" }
+        );
+        if (!r || !r.ok || !data || !data.ok) {
+          throw new Error((data && (data.error || data.message)) || "Impossible de lire la config MonCash.");
+        }
+
+        mcSelfAccount = data.account || null;
+        if (mcSelfClientIdInput) mcSelfClientIdInput.value = mcSelfAccount?.clientId || "";
+        if (mcSelfScopeInput) mcSelfScopeInput.value = mcSelfAccount?.scope || "read,write";
+        if (mcSelfClientSecretInput) mcSelfClientSecretInput.value = "";
+
+        if (mcSelfAccount && data.hasResellerAccount && mcSelfAccount.isActive) {
+          const masked = mcSelfAccount.clientSecretMasked ? ` • Secret ${mcSelfAccount.clientSecretMasked}` : "";
+          setSelfMoncashStatus(
+            `Compte merchant connecté (${data.effectiveSource || "reseller"}) • Client ${mcSelfAccount.clientId || "—"}${masked}`,
+            "ok"
+          );
+        } else if (!mcSelfAccount && String(data.effectiveSource || "").toLowerCase() === "global") {
+          setSelfMoncashStatus("Aucun compte personnel enregistré. Le compte global serveur est utilisé.");
+        } else {
+          setSelfMoncashStatus("Compte merchant reseller non connecté.");
+        }
+      } catch (err) {
+        console.error("MonCash account-config load error:", err);
+        if (!silent) setSelfMoncashStatus("⚠️ " + (err.message || "Erreur lecture config MonCash."), "err");
+      }
+    }
+
+    async function connectSelfMoncashAccount() {
+      const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+      if (!resellerId) throw new Error("Session introuvable. Veuillez vous reconnecter.");
+
+      const clientId = String(mcSelfClientIdInput?.value || "").trim();
+      const clientSecret = String(mcSelfClientSecretInput?.value || "").trim();
+      const scope = String(mcSelfScopeInput?.value || "read,write").trim() || "read,write";
+
+      if (!clientId) throw new Error("Client ID requis.");
+      if (!clientSecret) throw new Error("Client Secret requis.");
+
+      const { r, data } = await apiFetch("/reseller/moncash/account-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resellerId,
+          clientId,
+          clientSecret,
+          scope,
+          isActive: true,
+        }),
+      });
+
+      if (!r || !r.ok || !data || !data.ok) {
+        throw new Error((data && (data.error || data.message)) || "Connexion MonCash échouée.");
+      }
+    }
+
+    async function disableSelfMoncashAccount() {
+      const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+      if (!resellerId) throw new Error("Session introuvable. Veuillez vous reconnecter.");
+
+      const { r, data } = await apiFetch(
+        "/reseller/moncash/account-config?resellerId=" + encodeURIComponent(resellerId),
+        { method: "DELETE" }
+      );
+      if (!r || !r.ok || !data || !data.ok) {
+        throw new Error((data && (data.error || data.message)) || "Désactivation MonCash échouée.");
+      }
+    }
+
+    // Auto refresh loop
+    let dashTimer = null;
+    function startDashboardAutoRefresh() {
+      stopDashboardAutoRefresh();
+      dashTimer = setInterval(() => {
+        if (isLoggedIn()) loadDashboard(false, { preferCache: false });
+      }, DASH_REFRESH_MS);
+    }
+    function stopDashboardAutoRefresh() {
+      if (dashTimer) clearInterval(dashTimer);
+      dashTimer = null;
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isLoggedIn()) loadDashboard(false, { preferCache: false });
+    });
+
+    function wireClickLikeButton(el, fn) {
+      if (!el) return;
+      el.addEventListener("click", fn);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+      });
+    }
+
+    wireClickLikeButton(refreshBtn, async () => {
+      statusBox.className = "status";
+      statusBox.textContent = "🔄 Rafraîchissement…";
+      await checkBackendVersionAndMaybeClear();
+      await refreshMoncashEnvBadge();
+      await loadSelfMoncashAccountConfig({ silent: true });
+      await loadDashboard(false, { preferCache: false });
+      statusBox.className = "status ok";
+      statusBox.textContent = "✅ Données rafraîchies (heure USA).";
+    });
+
+    wireClickLikeButton(clearCacheBtn, async () => {
+      softClearCache();
+      statusBox.className = "status ok";
+      statusBox.textContent = "🧹 Cache local effacé. Rafraîchissement…";
+      await refreshMoncashEnvBadge();
+      await loadSelfMoncashAccountConfig({ silent: true });
+      await loadDashboard(false, { preferCache: false });
+    });
+
+    // Login
+    async function handleLogin() {
+      const code = loginCodeInput.value.trim();
+      const pin  = loginPinInput.value.trim();
+
+      gateError.textContent = "";
+      if (!code || !pin) { gateError.textContent = "Code et PIN sont obligatoires."; return; }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Connexion…";
+
+      try {
+        const { r, data } = await apiFetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accessCode: code, pin }),
+        });
+
+        if (!r || !r.ok || !data || !data.ok) throw new Error(data?.error || "Connexion échouée.");
+
+        localStorage.setItem(STORAGE_RESELLER_ID, data.resellerId);
+        if (data.agentName) localStorage.setItem(STORAGE_AGENT_NAME, data.agentName);
+        localStorage.setItem("SEZACASH_LAST_CODE", code);
+
+        const agent = data.agentName || "Utilisateur";
+        appTitle.textContent = "Compte Personnel";
+        appSubtitle.textContent = "— " + agent;
+        agentNameInput.value = agent;
+
+        unlockPortal();
+        await refreshMoncashEnvBadge();
+        await checkBackendVersionAndMaybeClear();
+        await loadSelfMoncashAccountConfig({ silent: true });
+        await loadDashboard(false, { preferCache: false });
+        startDashboardAutoRefresh();
+      } catch (err) {
+        console.error("Login error:", err);
+        gateError.textContent = err.message || "Erreur de connexion.";
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Se connecter";
+      }
+    }
+    if (loginBtn) loginBtn.addEventListener("click", handleLogin);
+    if (loginShowPin) loginShowPin.addEventListener("click", () => {
+      const isHidden = loginPinInput.type === "password";
+      loginPinInput.type = isHidden ? "text" : "password";
+      loginShowPin.textContent = isHidden ? "Masquer" : "Afficher";
+    });
+    if (loginPinInput) loginPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); handleLogin(); } });
+    if (loginCodeInput) loginCodeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loginPinInput.focus(); } });
+    if (goTopupBtn) goTopupBtn.addEventListener("click", () => openPosPage("pos_topup.html"));
+    if (goTransferBtn) goTransferBtn.addEventListener("click", () => openPosPage("pos_transfer.html"));
+
+    // chips (topup)
+    document.querySelectorAll(".chip[data-amt]").forEach((chip) => {
+      chip.addEventListener("click", () => { amountInput.value = chip.dataset.amt; });
+    });
+
+    // on load
+    window.addEventListener("load", async () => {
+      if (isLoggedIn()) {
+        unlockPortal();
+        const agent = localStorage.getItem(STORAGE_AGENT_NAME) || "Utilisateur";
+        agentNameInput.value = agent;
+        appTitle.textContent = "Compte Personnel";
+        appSubtitle.textContent = "— " + agent;
+        await refreshMoncashEnvBadge();
+        await checkBackendVersionAndMaybeClear();
+        await loadSelfMoncashAccountConfig({ silent: true });
+        await loadDashboard(false, { preferCache: true });
+        startDashboardAutoRefresh();
+      } else {
+        const lastCode = localStorage.getItem("SEZACASH_LAST_CODE") || "";
+        if (lastCode && loginCodeInput) loginCodeInput.value = lastCode;
+        loginCodeInput.focus();
+      }
+
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("moncash_return") === "1") {
+        statusBox.className = "status ok";
+        statusBox.textContent = "✅ Paiement MonCash reçu (heure USA). Dépôt en attente/validation.";
+      }
+      if (url.searchParams.get("moncash_cancel") === "1") {
+        statusBox.className = "status err";
+        statusBox.textContent = "⚠️ Paiement MonCash annulé (heure USA).";
+      }
+
+    });
+
+    // dashboard render
+    function renderDashboard(data, highlightLast = false) {
+      const localBal = typeof data.balanceHTG === "number" ? data.balanceHTG : Number(data.balance_htg || 0) || 0;
+      const totalProfit = typeof data.totalProfitHTG === "number" ? data.totalProfitHTG : Number(data.total_profit_htg || 0) || 0;
+
+      bal.textContent = `HTG ${localBal.toFixed(2)}`;
+
+      if (localBal < GLOBAL_MIN_CLIENT_HTG) {
+        balSub.textContent = `Solde Compte Personnel: ${localBal.toFixed(2)} HTG (min recommandé ~${GLOBAL_MIN_CLIENT_HTG} HTG).`;
+      } else {
+        balSub.textContent = "Solde Compte Personnel: " + localBal.toFixed(2) + " HTG.";
+      }
+
+      profitSub.textContent = "Commission cumulée: " + totalProfit.toFixed(2) + " HTG.";
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      let profit24h = 0;
+      let profit7d = 0;
+
+      (data.recent || []).forEach((tx) => {
+        const marginAmt = typeof tx.margin_htg === "number" ? tx.margin_htg : (Number(tx.marginHTG || 0) || 0);
+        const ts = Number(typeof tx.created_ts === "number" ? tx.created_ts : (tx.createdTs || 0));
+        if (!ts || !Number.isFinite(ts)) return;
+        const delta = nowSec - ts;
+        if (delta <= 86400) profit24h += marginAmt;
+        if (delta <= 7 * 86400) profit7d += marginAmt;
+      });
+
+      badgeToday.textContent = `+${profit24h.toFixed(2)} HTG / 24h`;
+      badgeWeek.textContent  = `+${profit7d.toFixed(2)} HTG / 7 j`;
+
+      hist.innerHTML = "";
+      (data.recent || []).forEach((tx) => {
+        const row = document.createElement("div");
+        row.className = "mini-item";
+
+        const clientAmt = typeof tx.client_amount_htg === "number"
+          ? tx.client_amount_htg
+          : (Number(tx.clientAmountHTG || tx.sent_amount_htg || tx.amountHTG || 0) || 0);
+
+        const sentAmt = typeof tx.sent_amount_htg === "number"
+          ? tx.sent_amount_htg
+          : (Number(tx.amountHTG || 0) || 0);
+
+        const debitAmt = typeof tx.agent_debit_htg === "number"
+          ? tx.agent_debit_htg
+          : (Number(tx.agentDebitHTG || sentAmt) || 0);
+
+        const marginAmt = typeof tx.margin_htg === "number" ? tx.margin_htg : (Number(tx.marginHTG || 0) || 0);
+        const msisdn = tx.msisdn || "";
+        const opName = tx.operator_name || tx.operatorName || "";
+        const created = formatTxTimeUS(tx);
+        const st = String(tx.status || "").toUpperCase();
+
+        row.innerHTML = `
+          <div>
+            <div class="line1">${msisdn} • ${Number(clientAmt).toFixed(0)} HTG</div>
+            <span class="small">
+              ${opName} · ${created} · Envoyé: ${Number(sentAmt).toFixed(0)} HTG · Profit: ${Number(marginAmt).toFixed(2)} HTG
+            </span>
+          </div>
+          <div style="text-align:right;">
+            <div class="line1">${Number(debitAmt).toFixed(0)} HTG</div>
+            <span class="${st === "SUCCESS" ? "ok" : "fail"}">${st}</span>
+          </div>
+        `;
+        hist.appendChild(row);
+      });
+
+      if (highlightLast && hist.firstElementChild) hist.firstElementChild.classList.add("highlight");
+    }
+
+    async function loadDashboard(highlightLast = false, opts = { preferCache: false }) {
+      if (opts.preferCache) {
+        try {
+          const ts = Number(localStorage.getItem(STORAGE_LAST_DASH_TS) || "0");
+          const raw = localStorage.getItem(STORAGE_LAST_DASH_JSON);
+          if (raw && ts && (Date.now() - ts) <= SOFT_CACHE_TTL_MS) {
+            renderDashboard(JSON.parse(raw), highlightLast);
+          }
+        } catch {}
+      }
+
+      try {
+        const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+        const agentName = agentNameInput.value.trim() || localStorage.getItem(STORAGE_AGENT_NAME) || "Utilisateur";
+
+        const params = new URLSearchParams();
+        if (resellerId) params.set("resellerId", resellerId);
+        if (agentName) params.set("agentName", agentName);
+
+        const { r, data } = await apiFetch("/reseller/dashboard?" + params.toString(), {
+          method: "GET",
+          credentials: "include"
+        });
+
+        if (!r || !r.ok) throw new Error(data?.error || "Erreur dashboard");
+
+        try {
+          localStorage.setItem(STORAGE_LAST_DASH_JSON, JSON.stringify(data));
+          localStorage.setItem(STORAGE_LAST_DASH_TS, String(Date.now()));
+        } catch {}
+
+        renderDashboard(data, highlightLast);
+      } catch (err) {
+        console.error("Dashboard error:", err);
+        try {
+          const raw = localStorage.getItem(STORAGE_LAST_DASH_JSON);
+          if (raw) renderDashboard(JSON.parse(raw), false);
+        } catch {}
+      }
+    }
+
+    // Network detect
+    let lastPhoneQueried = "";
+    phoneInput.addEventListener("input", async () => {
+      const digits = phoneInput.value.replace(/\D/g, "");
+      if (digits.length === 8 && digits !== lastPhoneQueried) {
+        lastPhoneQueried = digits;
+        networkLabel.textContent = "Réseau: recherche…";
+        networkLabel.classList.remove("network-ok", "network-err");
+        currentOperatorId = null;
+        currentMinAmount = 10;
+
+        try {
+          const msisdn = "+509" + digits;
+          const { r, data } = await apiFetch("/network/ht?msisdn=" + encodeURIComponent(msisdn), {
+            method: "GET",
+            credentials: "include"
+          });
+          if (!r || !r.ok) throw new Error(data?.error || "Erreur réseau");
+
+          currentOperatorId = data.operatorId;
+          currentMinAmount = (typeof data.minAmount === "number" && data.minAmount > 0) ? data.minAmount : 10;
+
+          const opName = data.operatorName || "Inconnu";
+          const prefix = data.prefix2 ? data.prefix2 : "";
+          const minText = currentMinAmount > 10 ? `, min ${currentMinAmount} HTG` : "";
+
+          networkLabel.textContent = "Réseau: " + opName + (prefix ? ` (préfixe ${prefix}${minText})` : minText);
+          networkLabel.classList.add("network-ok");
+        } catch (err) {
+          console.error("Network detection error:", err);
+          networkLabel.textContent = "Réseau: " + (err.message || "impossible de détecter");
+          networkLabel.classList.remove("network-ok");
+          networkLabel.classList.add("network-err");
+          currentOperatorId = null;
+          currentMinAmount = 10;
+        }
+      } else if (digits.length < 8) {
+        networkLabel.textContent = "Réseau: —";
+        networkLabel.classList.remove("network-ok", "network-err");
+        currentOperatorId = null;
+        currentMinAmount = 10;
+      }
+    });
+
+    // TOPUP submit
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.textContent = "";
+      statusBox.className = "status";
+      btn.disabled = true;
+      btn.textContent = "Envoyer…";
+
+      const agentName = agentNameInput.value.trim() || localStorage.getItem(STORAGE_AGENT_NAME) || "";
+      const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+
+      try {
+        if (!agentName) throw new Error("Nom introuvable. Veuillez vous reconnecter.");
+        if (!resellerId) throw new Error("Session introuvable. Veuillez vous reconnecter.");
+
+        const digits = phoneInput.value.replace(/\D/g, "");
+        if (digits.length !== 8) throw new Error("Numéro doit contenir 8 chiffres après +509.");
+        if (!currentOperatorId) throw new Error("Réseau non détecté. Veuillez saisir un numéro valide.");
+
+        const amountVal = Number(amountInput.value);
+        if (!amountVal || amountVal < currentMinAmount) {
+          throw new Error("Montant minimum client: " + currentMinAmount + " HTG.");
+        }
+
+        const payload = {
+          resellerId,
+          phone: "+509" + digits,
+          amountHTG: amountVal,
+          operatorId: currentOperatorId,
+          agentName,
+          note: `POS HTML – ${agentName}`,
+        };
+
+        const { r, data } = await apiFetch("/topup/ht", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!r || !r.ok || !data || !data.ok) throw new Error(data?.error || "Erreur lors de l'envoi.");
+
+        if (dingWarning) {
+          if (String(data.provider || "").toLowerCase() === "ding") {
+            dingWarning.style.display = "block";
+            dingWarning.innerHTML = `⚠️ Mode secours Ding actif&nbsp;: minimum recommandé <strong>${MIN_DING_HTG}&nbsp;HTG</strong> (≈ 1 USD).`;
+          } else {
+            dingWarning.style.display = "none";
+          }
+        }
+
+        statusBox.classList.add("ok");
+        statusBox.textContent =
+          `✅ Recharge envoyée (USA: ${formatUsDate(new Date())})\n` +
+          `Client: +509${digits} · Envoyé: ${(data.sentAmountHTG ?? amountVal)} HTG · Profit: ${(Number(data.marginHTG)||0).toFixed(2)} HTG`;
+
+        phoneInput.value = "";
+        amountInput.value = "";
+        networkLabel.textContent = "Réseau: —";
+        networkLabel.classList.remove("network-ok", "network-err");
+        currentOperatorId = null;
+        currentMinAmount = 10;
+
+        await loadDashboard(true, { preferCache: false });
+      } catch (err) {
+        console.error("Topup error:", err);
+        statusBox.classList.add("err");
+        statusBox.textContent = "⚠️ " + (err.message || "Erreur interne, veuillez réessayer.");
+        loadDashboard(false, { preferCache: true });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Envoyer la recharge";
+      }
+    });
+
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_RESELLER_ID);
+      localStorage.removeItem(STORAGE_AGENT_NAME);
+      localStorage.removeItem(STORAGE_TOKEN);
+      localStorage.removeItem(STORAGE_API_VERSION);
+      softClearCache();
+
+      stopDashboardAutoRefresh();
+
+      if (dingWarning) dingWarning.style.display = "none";
+      lockPortal();
+      loginCodeInput.value = "";
+      loginPinInput.value = "";
+      agentNameInput.value = "";
+      appTitle.textContent = "Compte Personnel";
+      appSubtitle.textContent = "—";
+      if (envText) envText.textContent = "MonCash: …";
+      resetSelfMoncashFields();
+      loginCodeInput.focus();
+      window.location.href = "reseller_ht.html";
+    });
+
+    /* =========================================================
+       MonCash safe redirect
+       ========================================================= */
+    function toDigitsOnly(v){ return String(v || "").replace(/\D/g, ""); }
+
+    function safeRedirectTo(url) {
+      const u = String(url || "").trim();
+      if (!u) throw new Error("MonCash: redirectUrl manquant.");
+
+      let parsed;
+      try { parsed = new URL(u); } catch { throw new Error("MonCash: redirectUrl invalide."); }
+
+      if (parsed.protocol === "http:") parsed.protocol = "https:";
+
+      const host = parsed.hostname.toLowerCase();
+      const LIVE_HOST = "moncashbutton.digicelgroup.com";
+      const SANDBOX_HOST = "sandbox.moncashbutton.digicelgroup.com";
+
+      if (MONCASH_MODE === "sandbox") {
+        if (host === LIVE_HOST) parsed.hostname = SANDBOX_HOST;
+        if (host.endsWith("." + LIVE_HOST) && host !== SANDBOX_HOST) parsed.hostname = SANDBOX_HOST;
+      }
+
+      const finalHost = parsed.hostname.toLowerCase();
+      const allowed =
+        finalHost === "moncashbutton.digicelgroup.com" ||
+        finalHost === "sandbox.moncashbutton.digicelgroup.com";
+
+      if (!allowed) throw new Error("MonCash: domaine gateway non autorisé.");
+
+      window.location.replace(parsed.toString());
+    }
+
+    if (moncashBtn) {
+      moncashBtn.addEventListener("click", async () => {
+        statusBox.textContent = "";
+        statusBox.className = "status";
+
+        const originalText = moncashBtn.textContent;
+
+        try {
+          const resellerId = localStorage.getItem(STORAGE_RESELLER_ID) || "";
+          const agentName  = agentNameInput.value.trim() || localStorage.getItem(STORAGE_AGENT_NAME) || "";
+
+          if (!resellerId) throw new Error("Veuillez vous connecter avant de recharger votre portefeuille.");
+          if (!agentName)  throw new Error("Nom manquant. Reconnectez-vous.");
+
+          const amountHTG = Number(String(moncashAmountInput.value || "").trim().replace(",", "."));
+          if (!amountHTG || !Number.isFinite(amountHTG) || amountHTG < 100) {
+            throw new Error("Montant minimum MonCash: 100 HTG.");
+          }
+
+          const moncashPhoneRaw = String(moncashPhoneInput.value || "").trim();
+          const moncashPhoneDigits = toDigitsOnly(moncashPhoneRaw);
+          if (moncashPhoneDigits && !(moncashPhoneDigits.length === 8 || moncashPhoneDigits.length === 11 || moncashPhoneDigits.length === 12)) {
+            throw new Error("Numéro MonCash invalide (8 chiffres ou 509XXXXXXXX).");
+          }
+
+          moncashBtn.disabled = true;
+          moncashBtn.textContent = "Redirection MonCash…";
+
+          statusBox.className = "status";
+          statusBox.textContent = "⏳ Création transaction MonCash…";
+
+          const { r, data } = await apiFetch("/reseller/wallet/moncash-request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              resellerId,
+              agentName,
+              amountHTG,
+              moncashPhone: moncashPhoneDigits || "",
+              moncashMode: MONCASH_MODE,
+              sandbox: (MONCASH_MODE === "sandbox"),
+              clientReturnUrl: window.location.origin + window.location.pathname + "?moncash_return=1",
+              clientCancelUrl: window.location.origin + window.location.pathname + "?moncash_cancel=1",
+            }),
+          });
+
+          // ✅ FIXED: do not depend on JSON ok flag only; require redirectUrl
+          if (!r || !r.ok || !data || !data.redirectUrl) {
+            const msg = (data && (data.error || data.message)) ? (data.error || data.message) : "Impossible de créer la transaction MonCash.";
+            throw new Error(msg);
+          }
+
+          await refreshMoncashEnvBadge();
+
+          const redirectUrl = data.redirectUrl;
+          statusBox.className = "status ok";
+          statusBox.innerHTML =
+            "✅ Transaction créée. Redirection vers MonCash…<br/>" +
+            "Si rien ne s’ouvre, cliquez ici: " +
+            `<a href="${redirectUrl}" target="_blank" rel="noopener" style="color:#f97316;font-weight:900;">Ouvrir MonCash</a>`;
+
+          try {
+            window.location.href = redirectUrl;
+          } catch (e) {
+            console.error("MonCash redirect error:", e);
+            safeRedirectTo(redirectUrl);
+          }
+        } catch (err) {
+          console.error("MonCash error:", err);
+          statusBox.classList.add("err");
+          statusBox.textContent = "⚠️ " + (err.message || "Erreur MonCash.");
+          moncashBtn.disabled = false;
+          moncashBtn.textContent = originalText;
+        }
+      });
+    }
+
+    if (mcSelfRefreshBtn) {
+      mcSelfRefreshBtn.addEventListener("click", async () => {
+        try {
+          setSelfMoncashStatus("Vérification du compte merchant MonCash…");
+          await loadSelfMoncashAccountConfig({ silent: false });
+        } catch (err) {
+          setSelfMoncashStatus("⚠️ " + (err.message || "Erreur vérification MonCash."), "err");
+        }
+      });
+    }
+
+    if (mcSelfConnectBtn) {
+      mcSelfConnectBtn.addEventListener("click", async () => {
+        const originalText = mcSelfConnectBtn.textContent;
+        try {
+          mcSelfConnectBtn.disabled = true;
+          mcSelfConnectBtn.textContent = "Connexion…";
+          setSelfMoncashStatus("Connexion du compte merchant MonCash…");
+          await connectSelfMoncashAccount();
+          if (mcSelfClientSecretInput) mcSelfClientSecretInput.value = "";
+          await loadSelfMoncashAccountConfig({ silent: true });
+          await refreshMoncashEnvBadge();
+          setSelfMoncashStatus("✅ Compte merchant MonCash connecté.", "ok");
+        } catch (err) {
+          console.error("MonCash account-config connect error:", err);
+          setSelfMoncashStatus("⚠️ " + (err.message || "Erreur connexion MonCash."), "err");
+        } finally {
+          mcSelfConnectBtn.disabled = false;
+          mcSelfConnectBtn.textContent = originalText;
+        }
+      });
+    }
+
+    if (mcSelfDisableBtn) {
+      mcSelfDisableBtn.addEventListener("click", async () => {
+        try {
+          if (!confirm("Désactiver votre compte merchant MonCash sur ce POS ?")) return;
+          setSelfMoncashStatus("Désactivation du compte merchant MonCash…");
+          await disableSelfMoncashAccount();
+          if (mcSelfClientSecretInput) mcSelfClientSecretInput.value = "";
+          await loadSelfMoncashAccountConfig({ silent: true });
+          setSelfMoncashStatus("✅ Compte merchant MonCash désactivé.", "ok");
+        } catch (err) {
+          console.error("MonCash account-config disable error:", err);
+          setSelfMoncashStatus("⚠️ " + (err.message || "Erreur désactivation MonCash."), "err");
+        }
+      });
+    }
+  </script>
+</body>
+</html>

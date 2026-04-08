@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SezaPay Sender Checkout</title>
+  <style>
+    :root {
+      --bg-1: #051124;
+      --bg-2: #0a2140;
+      --panel: rgba(13, 34, 62, 0.86);
+      --panel-soft: rgba(12, 29, 53, 0.7);
+      --line: rgba(120, 160, 220, 0.34);
+      --ink: #e8f2ff;
+      --muted: #9eb9dd;
+      --accent: #1ec7ff;
+      --accent-2: #56f0c9;
+      --ok: #25d78f;
+      --warn: #f5c053;
+      --bad: #ff6e70;
+      --glow: rgba(30, 199, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", "Manrope", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1300px 560px at 0% -10%, rgba(36, 93, 173, 0.45), transparent 52%),
+        radial-gradient(1100px 520px at 100% 0%, rgba(23, 142, 168, 0.34), transparent 48%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      z-index: 0;
+      border-radius: 999px;
+      filter: blur(22px);
+      pointer-events: none;
+      animation: drift 14s ease-in-out infinite;
+    }
+
+    .orb.a {
+      width: 260px;
+      height: 260px;
+      left: -90px;
+      top: 24vh;
+      background: rgba(86, 240, 201, 0.2);
+    }
+
+    .orb.b {
+      width: 320px;
+      height: 320px;
+      right: -120px;
+      top: 10vh;
+      background: rgba(30, 199, 255, 0.2);
+      animation-delay: 1.7s;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -14px, 0) scale(1.06); }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 30px));
+      margin: 24px auto 34px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(17, 47, 84, 0.92), rgba(11, 30, 56, 0.9));
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      animation: rise 560ms ease;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(26px, 3.7vw, 36px);
+      letter-spacing: 0.2px;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .chip {
+      border: 1px solid rgba(86, 240, 201, 0.45);
+      border-radius: 999px;
+      color: #aef4de;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      padding: 8px 12px;
+      background: rgba(32, 156, 125, 0.15);
+      white-space: nowrap;
+    }
+
+    .business-grid {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta {
+      border: 1px solid rgba(103, 142, 197, 0.32);
+      border-radius: 12px;
+      background: rgba(10, 24, 44, 0.75);
+      padding: 10px;
+    }
+
+    .meta .k {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .meta .v {
+      margin: 6px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .layout {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      backdrop-filter: blur(6px);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      letter-spacing: 0.2px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(108, 145, 200, 0.4);
+      border-radius: 11px;
+      background: rgba(7, 20, 38, 0.9);
+      color: var(--ink);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 130ms ease, box-shadow 130ms ease;
+    }
+
+    input::placeholder { color: #7e98bf; }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #88a5cf;
+    }
+
+    button,
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      padding: 11px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 120ms ease, filter 120ms ease, opacity 120ms ease;
+    }
+
+    button:active,
+    .btn:active { transform: translateY(1px); }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #1ec7ff, #1d91ff);
+      box-shadow: 0 10px 24px rgba(24, 128, 255, 0.25);
+    }
+
+    .btn-soft {
+      color: #dcecff;
+      background: rgba(12, 30, 54, 0.86);
+      border: 1px solid rgba(108, 145, 200, 0.35);
+    }
+
+    .btn:hover,
+    button:hover { filter: brightness(1.06); }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      user-select: none;
+    }
+
+    .toggle input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #1ec7ff;
+    }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .badge.ok {
+      color: #b8f6dd;
+      border-color: rgba(37, 215, 143, 0.35);
+      background: rgba(37, 215, 143, 0.14);
+    }
+
+    .badge.warn {
+      color: #fde8b9;
+      border-color: rgba(245, 192, 83, 0.38);
+      background: rgba(245, 192, 83, 0.14);
+    }
+
+    .badge.bad {
+      color: #ffd2d2;
+      border-color: rgba(255, 110, 112, 0.38);
+      background: rgba(255, 110, 112, 0.14);
+    }
+
+    .badge.info {
+      color: #cce8ff;
+      border-color: rgba(30, 199, 255, 0.35);
+      background: rgba(30, 199, 255, 0.13);
+    }
+
+    .preview-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid rgba(103, 142, 197, 0.3);
+      background: var(--panel-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat .k {
+      margin: 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.85px;
+    }
+
+    .stat .v {
+      margin: 6px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .memo-box {
+      margin-top: 7px;
+      border: 1px solid rgba(108, 145, 200, 0.34);
+      border-radius: 11px;
+      background: rgba(7, 19, 36, 0.88);
+      padding: 10px;
+      color: #d8ebff;
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      min-height: 44px;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid rgba(103, 142, 197, 0.31);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(7, 20, 38, 0.92);
+      color: #d8ebff;
+      font-size: 12px;
+      max-height: 270px;
+      overflow: auto;
+    }
+
+    details {
+      border: 1px solid rgba(103, 142, 197, 0.3);
+      border-radius: 12px;
+      background: rgba(8, 21, 39, 0.85);
+      padding: 8px;
+    }
+
+    details > summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: #c8ddfb;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      list-style: none;
+    }
+
+    details > summary::-webkit-details-marker { display: none; }
+
+    .mini-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .foot {
+      margin-top: 10px;
+      color: #88a5cf;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .business-grid { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="/xseza-ai.css" />
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>SezaPay Sender Checkout</h1>
+          <p>
+            Start payment here, then continue to Zelle. Memo code is generated automatically for each sender request,
+            and you can auto-resolve receiver deposit code from receiver ID when available.
+          </p>
+        </div>
+        <span class="chip">Sender Flow v2</span>
+      </div>
+
+      <div class="business-grid">
+        <div class="meta">
+          <p class="k">Business</p>
+          <p class="v" id="businessNameText">Seza App LLC</p>
+        </div>
+        <div class="meta">
+          <p class="k">Zelle Email</p>
+          <p class="v" id="businessEmailText">Loading...</p>
+        </div>
+        <div class="meta">
+          <p class="k">Zelle Phone</p>
+          <p class="v" id="businessPhoneText">-</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <article class="panel">
+        <h2>Start Payment</h2>
+
+        <div class="field">
+          <label for="receiverId">Receiver ID (optional)</label>
+          <div class="row">
+            <input id="receiverId" placeholder="agent-demo" autocomplete="off" />
+            <button type="button" id="lookupCodeBtn" class="btn-soft">Auto Find Code</button>
+          </div>
+          <div class="hint">If sender only has receiver ID, this can fetch deposit code automatically.</div>
+        </div>
+
+        <div class="field">
+          <label for="depositCode">Receiver Deposit Code</label>
+          <div class="row">
+            <input id="depositCode" placeholder="SEZA-XXXX-1234" autocomplete="off" />
+            <button type="button" id="formatCodeBtn" class="btn-soft">Format</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="amountUsd">Amount (USD)</label>
+            <input id="amountUsd" placeholder="125.00" inputmode="decimal" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="senderPhone">Sender Phone (optional)</label>
+            <input id="senderPhone" placeholder="+1..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="senderName">Sender Name (optional)</label>
+          <input id="senderName" placeholder="Sender full name" autocomplete="off" />
+        </div>
+
+        <label class="toggle"><input id="autoRedirect" type="checkbox" checked /> Auto-redirect to Zelle after submit</label>
+
+        <div class="actions">
+          <button id="startBtn" class="btn-primary" type="button">Continue to Zelle</button>
+          <a id="openZelleBtn" class="btn btn-soft" href="#" style="display:none">Open Zelle</a>
+          <a id="checkStatusBtn" class="btn btn-soft" href="#" style="display:none">Check Status</a>
+        </div>
+
+        <div id="statusBadge" class="badge info" style="display:none"></div>
+      </article>
+
+      <article class="panel">
+        <h2>Live Preview</h2>
+
+        <div class="preview-wrap">
+          <div class="stat">
+            <p class="k">Auto Sender Reference</p>
+            <p class="v" id="draftRefText">-</p>
+            <div class="mini-row">
+              <button type="button" id="regenRefBtn" class="btn-soft">Regenerate Ref</button>
+            </div>
+          </div>
+
+          <div class="stat">
+            <p class="k">Memo For Zelle</p>
+            <div id="memoPreview" class="memo-box">SEZA-XXXX-1234 SZSND_DRAFT_...</div>
+            <div class="mini-row">
+              <button type="button" id="copyMemoBtn" class="btn-soft">Copy Memo</button>
+            </div>
+          </div>
+
+          <div class="stat">
+            <p class="k">API Base</p>
+            <p class="v" id="apiBaseText">https://api.seza.cash</p>
+          </div>
+
+          <details open>
+            <summary>Last API Response</summary>
+            <pre id="startJson">{"hint":"Submit form to create sender request and redirect payload."}</pre>
+          </details>
+        </div>
+
+        <p class="foot">
+          Note: Zelle has no public API. Redirect/deep-link behavior depends on sender device and bank app support.
+          Wallet credit happens only after backend confirmation.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    const receiverIdEl = byId("receiverId");
+    const depositCodeEl = byId("depositCode");
+    const amountUsdEl = byId("amountUsd");
+    const senderNameEl = byId("senderName");
+    const senderPhoneEl = byId("senderPhone");
+
+    const autoRedirectEl = byId("autoRedirect");
+    const startBtn = byId("startBtn");
+    const lookupCodeBtn = byId("lookupCodeBtn");
+    const formatCodeBtn = byId("formatCodeBtn");
+    const regenRefBtn = byId("regenRefBtn");
+    const copyMemoBtn = byId("copyMemoBtn");
+
+    const openZelleBtn = byId("openZelleBtn");
+    const checkStatusBtn = byId("checkStatusBtn");
+
+    const statusBadge = byId("statusBadge");
+    const startJson = byId("startJson");
+    const memoPreviewEl = byId("memoPreview");
+    const draftRefText = byId("draftRefText");
+
+    const businessNameText = byId("businessNameText");
+    const businessEmailText = byId("businessEmailText");
+    const businessPhoneText = byId("businessPhoneText");
+    const apiBaseText = byId("apiBaseText");
+
+    const queryParams = new URLSearchParams(window.location.search || "");
+    const storedApiBase = (() => {
+      try {
+        return String(localStorage.getItem("seza_api_base") || "").trim();
+      } catch {
+        return "";
+      }
+    })();
+
+    const browserOrigin = String(window.location.origin || "").trim();
+    const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(browserOrigin);
+    const isSezaOrigin = /^https?:\/\/([a-z0-9-]+\.)?(seza\.cash|sezacash\.com|sezapay\.com)$/i.test(browserOrigin);
+    const preferredApiBase = (isLocalOrigin || isSezaOrigin) ? browserOrigin : "";
+
+    const runtimeApiBase = String(
+      queryParams.get("apiBase") || preferredApiBase || storedApiBase || "https://api.seza.cash"
+    ).trim();
+
+    if (queryParams.get("apiBase")) {
+      try {
+        localStorage.setItem("seza_api_base", String(queryParams.get("apiBase") || "").trim());
+      } catch {}
+    }
+
+    function normalizeApiBase(base) {
+      return String(base || "").trim().replace(/\/+$/, "");
+    }
+
+    function apiUrl(path) {
+      const p = String(path || "");
+      const base = normalizeApiBase(runtimeApiBase);
+      if (!base) return p;
+      return base + (p.startsWith("/") ? p : "/" + p);
+    }
+
+    function safeJsonParse(raw) {
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function shortText(raw, maxLen = 220) {
+      const compact = String(raw || "").replace(/\s+/g, " ").trim();
+      if (!compact) return "";
+      return compact.length > maxLen ? compact.slice(0, maxLen) + "..." : compact;
+    }
+
+    function endpointCandidates(path) {
+      const p = String(path || "");
+      const normalized = p.startsWith("/") ? p : "/" + p;
+      const out = [normalized];
+      if (normalized.startsWith("/api/")) {
+        out.push(normalized.replace(/^\/api/, ""));
+      } else {
+        out.push("/api" + normalized);
+      }
+      return [...new Set(out)];
+    }
+
+    let senderRoutePrefix = "/api";
+
+    async function fetchJsonWithFallback(path, options) {
+      const candidates = endpointCandidates(path);
+      let last = null;
+
+      for (const candidate of candidates) {
+        const fullUrl = apiUrl(candidate);
+        try {
+          const res = await fetch(fullUrl, options);
+          const raw = await res.text();
+          const data = safeJsonParse(raw);
+          const lowerRaw = String(raw || "").toLowerCase();
+          const routeMiss = !data && /cannot (get|post|put|delete)\s+\//i.test(lowerRaw);
+          const result = {
+            ok: res.ok,
+            status: res.status,
+            url: fullUrl,
+            data,
+            raw,
+          };
+
+          if (routeMiss && candidate !== candidates[candidates.length - 1]) {
+            last = result;
+            continue;
+          }
+
+          if (candidate.startsWith("/api/sender/")) senderRoutePrefix = "/api";
+          if (candidate.startsWith("/sender/")) senderRoutePrefix = "";
+          return result;
+        } catch (err) {
+          last = {
+            ok: false,
+            status: 0,
+            url: fullUrl,
+            data: null,
+            raw: "",
+            error: String(err && err.message ? err.message : err),
+          };
+        }
+      }
+
+      return (
+        last || {
+          ok: false,
+          status: 0,
+          url: apiUrl(path),
+          data: null,
+          raw: "",
+          error: "Request failed",
+        }
+      );
+    }
+
+    function isNetworkErrorMessage(msg) {
+      const m = String(msg || "").toLowerCase();
+      return m.includes("load failed") || m.includes("failed to fetch") || m.includes("networkerror");
+    }
+
+    function showBadge(status, msg) {
+      const s = String(status || "INFO").toUpperCase();
+      statusBadge.style.display = "inline-block";
+      statusBadge.className = "badge " + (
+        s.includes("ERROR") || s.includes("FAILED") ? "bad" :
+        s.includes("WARN") || s.includes("PENDING") ? "warn" :
+        s.includes("OK") || s.includes("READY") || s.includes("STARTED") ? "ok" : "info"
+      );
+      statusBadge.textContent = `${s} - ${msg || ""}`.trim();
+    }
+
+    function isLikelyMobile() {
+      const ua = navigator.userAgent || "";
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    }
+
+    function tryRedirect(redirect) {
+      if (!redirect) return;
+      const appUrl = redirect.appUrl || "";
+      const webUrl = redirect.webUrl || redirect.fallbackUrl || "https://www.zellepay.com/";
+
+      if (appUrl && isLikelyMobile()) {
+        window.location.href = appUrl;
+        setTimeout(() => {
+          window.location.href = webUrl;
+        }, 1400);
+        return;
+      }
+      window.location.href = webUrl;
+    }
+
+    function normalizeDepositCode(raw) {
+      let out = String(raw || "").toUpperCase();
+      out = out.replace(/[^A-Z0-9-]/g, "").replace(/--+/g, "-").replace(/^-+|-+$/g, "");
+      if (out.startsWith("SEZA") && !out.startsWith("SEZA-")) {
+        out = out.replace(/^SEZA/, "SEZA-");
+      }
+      return out;
+    }
+
+    function randomToken(len) {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      if (window.crypto && window.crypto.getRandomValues) {
+        const bytes = new Uint8Array(len);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+      }
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return out;
+    }
+
+    function makeDraftRef() {
+      return "SZSND_DRAFT_" + Date.now().toString(36).toUpperCase() + "_" + randomToken(4);
+    }
+
+    let draftRef = makeDraftRef();
+
+    function renderMemoPreview(sourceMemo) {
+      const code = normalizeDepositCode(depositCodeEl.value || "") || "SEZA-XXXX-1234";
+      const memo = sourceMemo || `${code} ${draftRef}`;
+      memoPreviewEl.textContent = memo;
+      draftRefText.textContent = draftRef;
+    }
+
+    async function copyText(text) {
+      const value = String(text || "");
+      if (!value) return false;
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return !!ok;
+      }
+    }
+
+    function setResponse(data) {
+      startJson.textContent = JSON.stringify(data, null, 2);
+    }
+
+    function setApiBaseLabel() {
+      apiBaseText.textContent = normalizeApiBase(runtimeApiBase) || "[same-origin /api]";
+    }
+
+    function prefillFromQuery() {
+      const code = String(queryParams.get("depositCode") || queryParams.get("code") || "").trim();
+      const amount = String(queryParams.get("amountUSD") || queryParams.get("amount") || "").trim();
+      const senderName = String(queryParams.get("senderName") || "").trim();
+      const senderPhone = String(queryParams.get("senderPhone") || "").trim();
+      const receiverId = String(queryParams.get("receiverId") || queryParams.get("resellerId") || "").trim();
+
+      if (receiverId) receiverIdEl.value = receiverId;
+      const normalizedCode = normalizeDepositCode(code);
+      if (normalizedCode.startsWith("SEZA-")) depositCodeEl.value = normalizedCode;
+      if (amount) amountUsdEl.value = amount;
+      if (senderName) senderNameEl.value = senderName;
+      if (senderPhone) senderPhoneEl.value = senderPhone;
+    }
+
+    async function loadSenderConfig() {
+      try {
+        const out = await fetchJsonWithFallback("/api/sender/zelle/config");
+        const data = out && out.data;
+
+        if (!out.ok || !data || data.ok !== true) {
+          const errMsg =
+            (data && data.error) ||
+            out.error ||
+            ("Config request failed (" + out.status + ").");
+          const rawSnippet = shortText(out.raw);
+          throw new Error(rawSnippet ? `${errMsg} ${rawSnippet}` : errMsg);
+        }
+
+        const z = data.zelle || {};
+        const businessName = String(z.businessName || "Seza App LLC").trim() || "Seza App LLC";
+        const businessEmail = String(z.businessEmail || "").trim();
+        const businessPhone = String(z.businessPhone || "").trim();
+        const enabled = !!(z.enabled || businessEmail || businessPhone);
+
+        businessNameText.textContent = businessName;
+        businessEmailText.textContent = businessEmail || "Not set";
+        businessPhoneText.textContent = businessPhone || "Not set";
+
+        if (!enabled) {
+          startBtn.disabled = true;
+          lookupCodeBtn.disabled = true;
+          showBadge("WARN", "Sender checkout is not configured yet.");
+        } else {
+          showBadge("READY", `Send to ${businessName}. Memo code will be auto-generated.`);
+        }
+
+        setResponse({
+          ...data,
+          _meta: {
+            status: out.status,
+            url: out.url,
+            senderRoutePrefix,
+          },
+        });
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        const base = normalizeApiBase(runtimeApiBase);
+        const hint = isNetworkErrorMessage(msg)
+          ? "Cannot reach API at " + (base || "[same-origin /api]") + "."
+          : msg;
+        businessEmailText.textContent = "Unavailable";
+        businessPhoneText.textContent = "Unavailable";
+        setResponse({
+          ok: false,
+          error: msg,
+          apiBase: base || null,
+          senderRoutePrefix,
+          hint: "Use ?apiBase=https://api.seza.cash if page is hosted on another domain.",
+        });
+        showBadge("WARN", hint);
+      }
+    }
+
+    async function lookupDepositCodeByReceiverId() {
+      const receiverId = String(receiverIdEl.value || "").trim();
+      if (!receiverId) {
+        showBadge("WARN", "Enter receiver ID first.");
+        return null;
+      }
+
+      lookupCodeBtn.disabled = true;
+      try {
+        const out = await fetchJsonWithFallback(
+          "/api/sender/zelle/code?resellerId=" + encodeURIComponent(receiverId)
+        );
+        const data = out && out.data;
+
+        if (!data) {
+          const rawSnippet = shortText(out.raw) || out.error || "";
+          setResponse({
+            ok: false,
+            error: "Invalid response",
+            status: out.status,
+            url: out.url,
+            rawSnippet,
+            senderRoutePrefix,
+          });
+          showBadge("ERROR", "Invalid response from code lookup endpoint.");
+          return null;
+        }
+
+        setResponse({
+          ...data,
+          _meta: {
+            status: out.status,
+            url: out.url,
+            senderRoutePrefix,
+          },
+        });
+
+        if (!out.ok || data.ok !== true || !data.depositCode) {
+          const err = data.error || ("Unable to resolve deposit code (" + out.status + ").");
+          showBadge("WARN", err);
+          return null;
+        }
+
+        depositCodeEl.value = normalizeDepositCode(data.depositCode);
+        renderMemoPreview();
+        showBadge("OK", "Deposit code auto-filled from receiver ID.");
+        return data.depositCode;
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        const base = normalizeApiBase(runtimeApiBase);
+        const hint = isNetworkErrorMessage(msg)
+          ? "Cannot reach API at " + (base || "[same-origin /api]") + "."
+          : msg;
+        setResponse({ ok: false, error: msg, apiBase: base || null });
+        showBadge("ERROR", hint);
+        return null;
+      } finally {
+        lookupCodeBtn.disabled = false;
+      }
+    }
+
+    async function startPayment() {
+      const senderName = String(senderNameEl.value || "").trim();
+      const senderPhone = String(senderPhoneEl.value || "").trim();
+      let depositCode = normalizeDepositCode(depositCodeEl.value || "");
+      const amountUSD = Number(String(amountUsdEl.value || "").trim().replace(",", "."));
+
+      if (!depositCode && String(receiverIdEl.value || "").trim()) {
+        const resolved = await lookupDepositCodeByReceiverId();
+        depositCode = normalizeDepositCode(resolved || depositCodeEl.value || "");
+      }
+
+      if (!depositCode) {
+        showBadge("ERROR", "Receiver deposit code is required.");
+        return;
+      }
+      if (!(amountUSD > 0)) {
+        showBadge("ERROR", "Valid USD amount is required.");
+        return;
+      }
+
+      startBtn.disabled = true;
+      openZelleBtn.style.display = "none";
+      checkStatusBtn.style.display = "none";
+
+      try {
+        const payload = { depositCode, amountUSD };
+        if (senderName) payload.senderName = senderName;
+        if (senderPhone) payload.senderPhone = senderPhone;
+
+        const out = await fetchJsonWithFallback("/api/sender/zelle/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = out && out.data;
+
+        if (!data) {
+          const rawSnippet = shortText(out.raw) || out.error || "";
+          setResponse({
+            ok: false,
+            error: "Invalid response",
+            status: out.status,
+            url: out.url,
+            rawSnippet,
+            senderRoutePrefix,
+          });
+          showBadge("ERROR", "Invalid response from start payment endpoint.");
+          return;
+        }
+
+        setResponse({
+          ...data,
+          _meta: {
+            status: out.status,
+            url: out.url,
+            senderRoutePrefix,
+          },
+        });
+
+        if (!out.ok || data.ok !== true) {
+          const err = data.error || ("Unable to start payment (" + out.status + ").");
+          showBadge("ERROR", err);
+          return;
+        }
+
+        if (data.senderRef) {
+          draftRef = String(data.senderRef).trim() || draftRef;
+        }
+
+        renderMemoPreview(data.memoText || "");
+        showBadge("STARTED", data.message || "Sender request created.");
+
+        const redirectUrl = (data.redirect && (data.redirect.redirectUrl || data.redirect.webUrl || data.redirect.fallbackUrl)) || "";
+        if (redirectUrl) {
+          openZelleBtn.href = redirectUrl;
+          openZelleBtn.style.display = "inline-block";
+        }
+
+        checkStatusBtn.href = apiUrl(
+          senderRoutePrefix + "/sender/zelle/status?depositCode=" + encodeURIComponent(depositCode)
+        );
+        checkStatusBtn.style.display = "inline-block";
+
+        if (autoRedirectEl.checked && data.redirect) {
+          tryRedirect(data.redirect);
+        }
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        const base = normalizeApiBase(runtimeApiBase);
+        const hint = isNetworkErrorMessage(msg)
+          ? "Cannot reach API at " + (base || "[same-origin /api]") + "."
+          : msg;
+        setResponse({
+          ok: false,
+          error: msg,
+          apiBase: base || null,
+          hint: "Run backend server and ensure CORS allows this sender domain.",
+        });
+        showBadge("ERROR", hint);
+      } finally {
+        startBtn.disabled = false;
+      }
+    }
+
+    // Init
+    setApiBaseLabel();
+    prefillFromQuery();
+    renderMemoPreview();
+    loadSenderConfig();
+
+    // Events
+    lookupCodeBtn.addEventListener("click", lookupDepositCodeByReceiverId);
+
+    formatCodeBtn.addEventListener("click", () => {
+      depositCodeEl.value = normalizeDepositCode(depositCodeEl.value);
+      renderMemoPreview();
+    });
+
+    regenRefBtn.addEventListener("click", () => {
+      draftRef = makeDraftRef();
+      renderMemoPreview();
+      showBadge("OK", "New draft reference generated.");
+    });
+
+    copyMemoBtn.addEventListener("click", async () => {
+      const ok = await copyText(memoPreviewEl.textContent || "");
+      showBadge(ok ? "OK" : "WARN", ok ? "Memo copied." : "Copy blocked by browser.");
+    });
+
+    startBtn.addEventListener("click", startPayment);
+
+    [depositCodeEl, amountUsdEl, senderNameEl, senderPhoneEl, receiverIdEl].forEach((el) => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") startPayment();
+      });
+    });
+
+    depositCodeEl.addEventListener("input", () => {
+      depositCodeEl.value = normalizeDepositCode(depositCodeEl.value);
+      renderMemoPreview();
+    });
+  </script>
+  <script defer src="/xseza-ai.js"></script>
+</body>
+</html>
